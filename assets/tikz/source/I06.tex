@@ -1,0 +1,50 @@
+\documentclass[tikz,border=2pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{fillbetween}
+\usetikzlibrary{arrows.meta,patterns,calc,decorations.pathreplacing}
+\definecolor{curveA}{HTML}{1261A0}
+\definecolor{curveB}{HTML}{D1495B}
+\definecolor{areaA}{HTML}{8ECAE6}
+\definecolor{areaB}{HTML}{FFD166}
+\definecolor{accent}{HTML}{F28E2B}
+\definecolor{gridc}{HTML}{D9E2EC}
+\definecolor{textc}{HTML}{263645}
+\pgfplotsset{
+  gameaxis/.style={
+    width=12.6cm,height=7.9cm,
+    axis lines=middle,
+    axis line style={textc,-{Stealth[length=2.2mm]}},
+    tick style={textc},
+    tick label style={font=\small,color=textc},
+    label style={font=\small,color=textc},
+    title style={font=\bfseries\small,color=textc,yshift=1mm},
+    grid=both,
+    minor tick num=1,
+    major grid style={gridc,line width=.35pt},
+    minor grid style={gridc!55,line width=.2pt},
+    clip=false,
+    every axis plot/.append style={line cap=round,line join=round},
+    legend style={font=\scriptsize,draw=gridc,fill=white,at={(0.5,-0.16)},anchor=north,legend columns=-1},
+  }
+}
+\begin{document}
+\def\a{0}
+\def\b{pi}
+\def\funcion{sin(x)}
+\def\resultado{2}
+\begin{tikzpicture}
+\begin{axis}[gameaxis,xmin=-.2,xmax=3.35,ymin=-.15,ymax=1.35,xtick={0,1.5708,3.1416},xticklabels={$0$,$\frac{\pi}{2}$,$\pi$},ytick={0,.5,1},xlabel={$x$},ylabel={$y$},title={$\int_0^{\pi}\sin x\,dx$}]
+
+\addplot[name path=s,curveA,very thick,domain=0:3.14159265,samples=200]{sin(deg(x))};
+\path[name path=zero] (axis cs:0,0)--(axis cs:3.14159265,0);
+\addplot[areaA!68] fill between[of=s and zero,soft clip={domain=0:3.14159265}];
+\addplot[curveA,very thick,domain=0:3.14159265,samples=200]{sin(deg(x))};
+\node[font=\small,fill=white,inner sep=2pt] at (axis cs:1.57,.48) {región positiva en $[0,\pi]$};
+
+\end{axis}
+\end{tikzpicture}
+\end{document}

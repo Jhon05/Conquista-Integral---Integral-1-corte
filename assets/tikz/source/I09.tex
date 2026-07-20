@@ -1,0 +1,50 @@
+\documentclass[tikz,border=2pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{fillbetween}
+\usetikzlibrary{arrows.meta,patterns,calc,decorations.pathreplacing}
+\definecolor{curveA}{HTML}{1261A0}
+\definecolor{curveB}{HTML}{D1495B}
+\definecolor{areaA}{HTML}{8ECAE6}
+\definecolor{areaB}{HTML}{FFD166}
+\definecolor{accent}{HTML}{F28E2B}
+\definecolor{gridc}{HTML}{D9E2EC}
+\definecolor{textc}{HTML}{263645}
+\pgfplotsset{
+  gameaxis/.style={
+    width=12.6cm,height=7.9cm,
+    axis lines=middle,
+    axis line style={textc,-{Stealth[length=2.2mm]}},
+    tick style={textc},
+    tick label style={font=\small,color=textc},
+    label style={font=\small,color=textc},
+    title style={font=\bfseries\small,color=textc,yshift=1mm},
+    grid=both,
+    minor tick num=1,
+    major grid style={gridc,line width=.35pt},
+    minor grid style={gridc!55,line width=.2pt},
+    clip=false,
+    every axis plot/.append style={line cap=round,line join=round},
+    legend style={font=\scriptsize,draw=gridc,fill=white,at={(0.5,-0.16)},anchor=north,legend columns=-1},
+  }
+}
+\begin{document}
+\def\a{a}
+\def\b{b}
+\def\promedio{integral/(b-a)}
+\begin{tikzpicture}
+\begin{axis}[gameaxis,xmin=-.15,xmax=6.2,ymin=-.2,ymax=4.5,xtick={0,6},xticklabels={$a$,$b$},ytick={0,1,2,3,4},xlabel={$x$},ylabel={$y$},title={Valor promedio de una función}]
+
+\addplot[name path=f,curveA,very thick,domain=0:6,samples=220]{1.2+.45*x+.75*sin(deg(1.25*x))};
+\path[name path=zero] (axis cs:0,0)--(axis cs:6,0);
+\addplot[areaA!48] fill between[of=f and zero,soft clip={domain=0:6}];
+\addplot[curveA,very thick,domain=0:6,samples=220]{1.2+.45*x+.75*sin(deg(1.25*x))};
+\addplot[accent,very thick,dashed,domain=0:6]{2.62};
+\node[anchor=south west,font=\scriptsize,fill=white,inner sep=2pt] at (axis cs:3.55,2.62) {$f_{\rm prom}$};
+
+\end{axis}
+\end{tikzpicture}
+\end{document}

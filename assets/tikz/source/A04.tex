@@ -1,0 +1,56 @@
+\documentclass[tikz,border=2pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{fillbetween}
+\usetikzlibrary{arrows.meta,patterns,calc,decorations.pathreplacing}
+\definecolor{curveA}{HTML}{1261A0}
+\definecolor{curveB}{HTML}{D1495B}
+\definecolor{areaA}{HTML}{8ECAE6}
+\definecolor{areaB}{HTML}{FFD166}
+\definecolor{accent}{HTML}{F28E2B}
+\definecolor{gridc}{HTML}{D9E2EC}
+\definecolor{textc}{HTML}{263645}
+\pgfplotsset{
+  gameaxis/.style={
+    width=12.6cm,height=7.9cm,
+    axis lines=middle,
+    axis line style={textc,-{Stealth[length=2.2mm]}},
+    tick style={textc},
+    tick label style={font=\small,color=textc},
+    label style={font=\small,color=textc},
+    title style={font=\bfseries\small,color=textc,yshift=1mm},
+    grid=both,
+    minor tick num=1,
+    major grid style={gridc,line width=.35pt},
+    minor grid style={gridc!55,line width=.2pt},
+    clip=false,
+    every axis plot/.append style={line cap=round,line join=round},
+    legend style={font=\scriptsize,draw=gridc,fill=white,at={(0.5,-0.16)},anchor=north,legend columns=-1},
+  }
+}
+\begin{document}
+\def\a{0}
+\def\b{4}
+\def\n{4}
+\def\regla{izquierda}
+\def\resultado{6}
+\begin{tikzpicture}
+\begin{axis}[gameaxis,xmin=-.15,xmax=4.3,ymin=-.2,ymax=4.5,xtick={0,1,2,3,4},ytick={0,1,2,3,4},xlabel={$x$},ylabel={$y$},title={$f(x)=x$: 4 rectángulos con extremos izquierdos}]
+
+\path[fill=areaA!62,draw=curveA!75,line width=.55pt] (axis cs:0,0) rectangle (axis cs:1,0);
+\path[fill=areaA!62,draw=curveA!75,line width=.55pt] (axis cs:1,0) rectangle (axis cs:2,1);
+\path[fill=areaA!62,draw=curveA!75,line width=.55pt] (axis cs:2,0) rectangle (axis cs:3,2);
+\path[fill=areaA!62,draw=curveA!75,line width=.55pt] (axis cs:3,0) rectangle (axis cs:4,3);
+\fill[curveB] (axis cs:0,0) circle[radius=1.5pt];
+\fill[curveB] (axis cs:1,1) circle[radius=1.5pt];
+\fill[curveB] (axis cs:2,2) circle[radius=1.5pt];
+\fill[curveB] (axis cs:3,3) circle[radius=1.5pt];
+\addplot[curveA,very thick,domain=0:4]{x};
+\node[anchor=west,font=\small,fill=white,inner sep=2pt] at (axis cs:.18,4.12) {alturas en $0,1,2,3$};
+
+\end{axis}
+\end{tikzpicture}
+\end{document}

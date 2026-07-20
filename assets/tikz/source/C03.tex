@@ -1,0 +1,53 @@
+\documentclass[tikz,border=2pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{fillbetween}
+\usetikzlibrary{arrows.meta,patterns,calc,decorations.pathreplacing}
+\definecolor{curveA}{HTML}{1261A0}
+\definecolor{curveB}{HTML}{D1495B}
+\definecolor{areaA}{HTML}{8ECAE6}
+\definecolor{areaB}{HTML}{FFD166}
+\definecolor{accent}{HTML}{F28E2B}
+\definecolor{gridc}{HTML}{D9E2EC}
+\definecolor{textc}{HTML}{263645}
+\pgfplotsset{
+  gameaxis/.style={
+    width=12.6cm,height=7.9cm,
+    axis lines=middle,
+    axis line style={textc,-{Stealth[length=2.2mm]}},
+    tick style={textc},
+    tick label style={font=\small,color=textc},
+    label style={font=\small,color=textc},
+    title style={font=\bfseries\small,color=textc,yshift=1mm},
+    grid=both,
+    minor tick num=1,
+    major grid style={gridc,line width=.35pt},
+    minor grid style={gridc!55,line width=.2pt},
+    clip=false,
+    every axis plot/.append style={line cap=round,line join=round},
+    legend style={font=\scriptsize,draw=gridc,fill=white,at={(0.5,-0.16)},anchor=north,legend columns=-1},
+  }
+}
+\begin{document}
+\def\orientacion{vertical}
+\def\diferencial{dx}
+\def\integrando{superior-inferior}
+\begin{tikzpicture}
+\begin{axis}[gameaxis,xmin=-.2,xmax=5.25,ymin=-.2,ymax=5.2,xtick={0,1,2,3,4,5},ytick={0,1,2,3,4,5},xlabel={$x$},ylabel={$y$},title={Tiras verticales en una región entre curvas}]
+
+\addplot[curveA,very thick,domain=0:5,samples=180]{2.1+.45*x+.65*sin(deg(.9*x))};
+\addplot[curveB,very thick,domain=0:5,samples=180]{.55+.22*x+.18*sin(deg(1.5*x))};
+\pgfplotsinvokeforeach{1.0,1.8,2.6,3.4,4.2}{
+  \draw[accent,thick]
+    (axis cs:#1,{.55+.22*#1+.18*sin(deg(1.5*#1))})--
+    (axis cs:#1,{2.1+.45*#1+.65*sin(deg(.9*#1))});
+}
+\draw[decorate,decoration={brace,amplitude=4pt},accent,thick] (axis cs:2.63,1.27)--node[right=5pt,font=\scriptsize,fill=white,inner sep=1pt] {altura de la tira}(axis cs:2.63,3.88);
+\node[font=\small,fill=white,inner sep=2pt] at (axis cs:2.55,4.75) {tiras paralelas al eje $y$};
+
+\end{axis}
+\end{tikzpicture}
+\end{document}

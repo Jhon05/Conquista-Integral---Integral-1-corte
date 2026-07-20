@@ -1,0 +1,1001 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#091321">
+<title>Conquista Integral v12.5.0 · TikZ parametrizado · SCORM y GitHub</title>
+<style>
+:root{--bg:#06101a;--panel:#0b1928;--panel2:#0f2335;--line:#284862;--text:#eef6ff;--muted:#aac0d3;--blue:#57c6ff;--blue2:#128de0;--red:#ff7383;--gold:#f2c14c;--good:#39d08a;--bad:#ff6b78;--shadow:0 24px 80px rgba(0,0,0,.45);--hudH:68px;--mapTopInset:4px;--mapSideInset:4px;--mapBottomInset:4px}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:radial-gradient(circle at 50% 0,#173454 0,#091523 38%,#03060a 100%);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif;overflow:hidden}button,input,select{font:inherit}button{cursor:pointer}
+.hidden{display:none!important}.screen{display:none;height:100dvh;width:100vw;overflow:hidden}.screen.active{display:block}
+.btn{border:0;border-radius:14px;padding:12px 16px;font-weight:900;color:white;background:linear-gradient(180deg,#1d9df4,#1073d6);box-shadow:0 10px 24px rgba(16,115,214,.28)}.btn.secondary{background:#12263a;border:1px solid #32526f;box-shadow:none}.btn.ghost{background:transparent;border:1px solid rgba(255,255,255,.18);box-shadow:none}.btn.warn{background:linear-gradient(180deg,#ff7f8d,#dd4e63)}.btn.gold{background:linear-gradient(180deg,#ffe082,#e1b13d);color:#382403}.btn.small{padding:8px 12px;border-radius:12px;font-size:.92rem}.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* setup simple */
+.setup-wrap{display:grid;place-items:center;height:100%;padding:18px;background:
+ radial-gradient(circle at 15% 18%,rgba(255,95,109,.18),transparent 22%),
+ radial-gradient(circle at 85% 15%,rgba(255,216,100,.18),transparent 20%),
+ radial-gradient(circle at 80% 80%,rgba(97,215,255,.18),transparent 22%),
+ radial-gradient(circle at 20% 82%,rgba(145,108,255,.18),transparent 20%)}
+.setup-card{width:min(760px,100%);background:linear-gradient(160deg,rgba(13,24,43,.95),rgba(6,15,27,.97));border:1px solid rgba(115,173,255,.32);border-radius:30px;box-shadow:var(--shadow);padding:24px}
+.setup-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}.setup-title h1{margin:.08em 0 .1em;font-size:clamp(2.1rem,6vw,3.8rem);line-height:.95;letter-spacing:-.04em}.setup-title p{margin:0;color:#d3e0ea;max-width:520px;font-size:1rem}.simple-badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.simple-badges span{padding:8px 11px;border-radius:999px;color:#fff;font-size:.8rem;font-weight:800;border:1px solid rgba(255,255,255,.15);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}.simple-badges span:nth-child(1){background:linear-gradient(135deg,#ff6b6b,#e84d8a)}.simple-badges span:nth-child(2){background:linear-gradient(135deg,#9b5cff,#5e7cff)}.simple-badges span:nth-child(3){background:linear-gradient(135deg,#1bb8ff,#0076ff)}.simple-badges span:nth-child(4){background:linear-gradient(135deg,#ffbb33,#e18b07)}
+.setup-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}.field{display:grid;gap:8px}.field label{font-size:.8rem;font-weight:900;text-transform:uppercase;letter-spacing:.08em;color:#c5daf1}.field input,.field select{width:100%;padding:13px 14px;background:#091420;border:1px solid #35557a;color:white;border-radius:14px;outline:none}.field input:focus,.field select:focus{box-shadow:0 0 0 3px rgba(110,187,255,.18);border-color:#6ebcff}
+.selector-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}.selector-btn{padding:17px;border-radius:18px;text-align:left;display:grid;gap:6px;color:#fff;border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}.selector-btn:nth-child(1){background:linear-gradient(135deg,rgba(255,116,116,.24),rgba(255,168,74,.12),rgba(15,27,42,.98))}.selector-btn:nth-child(2){background:linear-gradient(135deg,rgba(109,208,255,.24),rgba(64,121,255,.12),rgba(15,27,42,.98))}.selector-btn:nth-child(3){background:linear-gradient(135deg,rgba(162,117,255,.22),rgba(245,91,181,.12),rgba(15,27,42,.98))}.selector-btn b{font-size:1rem}.selector-btn span{color:#e2ecf6;font-size:.88rem}.selector-btn em{font-style:normal;color:#fff2a6;font-weight:900}
+.setup-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.setup-actions .btn{flex:1}.setup-note{margin-top:10px;color:#ffd8dd;font-size:.84rem}
+
+/* modal chooser */
+.overlay{position:fixed;inset:0;background:rgba(2,8,14,.72);backdrop-filter:blur(9px);display:none;align-items:center;justify-content:center;padding:16px;z-index:200}.overlay.show{display:flex}.overlay-card{width:min(980px,100%);max-height:92dvh;overflow:auto;background:linear-gradient(160deg,#132a40,#071320);border:1px solid #34546f;border-radius:24px;box-shadow:var(--shadow)}.overlay-head{position:sticky;top:0;padding:16px 18px;border-bottom:1px solid #294660;background:#0d2438;display:flex;align-items:center;gap:10px;z-index:2}.overlay-head h3{margin:0;font-size:1.08rem}.overlay-body{padding:18px}.topics-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.topic-card{position:relative}.topic-card input{position:absolute;opacity:0}.topic-card label{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid #2f4c67;background:#081725;border-radius:14px;color:#cad8e4;cursor:pointer}.topic-card .icon{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-weight:1000;background:color-mix(in srgb,var(--topic) 24%,#091321);color:var(--topic)}.topic-card input:checked+label{border-color:var(--topic);box-shadow:inset 4px 0 0 var(--topic);background:color-mix(in srgb,var(--topic) 14%,#091725);color:white}.topic-tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.map-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.map-card{position:relative;border:2px solid #2c4a65;background:#091724;border-radius:18px;overflow:hidden;cursor:pointer}.map-card input{position:absolute;opacity:0}.map-card img{display:block;width:100%;height:160px;object-fit:cover;filter:saturate(.95) brightness(.84)}.map-card .cap{position:absolute;left:0;right:0;bottom:0;padding:10px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.86));font-weight:900}.map-card.selected{border-color:#66d5ff;box-shadow:0 0 0 3px rgba(102,213,255,.2)}
+.avatar-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.avatar-col h4{margin:0 0 10px}.avatar-options{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.avatar-option{padding:12px;border-radius:16px;border:1px solid #31506a;background:#081725;text-align:center;cursor:pointer}.avatar-option.selected{border-color:#ffd773;box-shadow:0 0 0 3px rgba(255,215,115,.18)}.avatar-option .emoji{font-size:2rem}.avatar-option .name{display:block;margin-top:6px;font-weight:800;color:#ddebf6;font-size:.83rem}
+
+/* game layout */
+#gameScreen{display:none}#gameScreen.active{display:grid;grid-template-rows:var(--hudH) minmax(0,1fr)}
+.hud{display:flex;align-items:center;gap:8px;padding:8px 10px;background:rgba(4,11,20,.95);border-bottom:1px solid #24425d;backdrop-filter:blur(12px);overflow:auto}.brand{font-weight:1000;line-height:1.05;min-width:max-content}.brand small{display:block;color:#9fb6c9;font-size:.72rem;font-weight:800}.chip{padding:8px 10px;border-radius:999px;border:1px solid #2d4b63;background:#0b1927;color:#c8dceb;font-size:.84rem;white-space:nowrap}.chip .emoji{margin-right:6px}.chip.player{border-color:#2b8ed3;color:#8fd8ff}.chip.machine{border-color:#c04a5d;color:#ffc1c8}.chip.info{border-color:#566b80;color:#d8eaf8}.chip.score{border-color:#8a6f31;color:#ffe4a2;background:#151106}.chip.security{border-color:#a26a44;color:#ffd0ad;background:#25130b}.chip.security.warn{border-color:#e3a44d;color:#ffe0a3}.chip.security.danger{border-color:#d95467;color:#ffc2ca;background:#2a0d14}.hud-spacer{flex:1}
+.board-shell{position:relative;min-height:0;padding:4px}.board{position:relative;height:100%;border-radius:24px;overflow:hidden;border:1px solid #27455f;box-shadow:var(--shadow);background:linear-gradient(180deg,#123d63,#071725)}.board-backdrop{position:absolute;inset:-34px;background-size:cover;background-position:center;background-repeat:no-repeat;filter:blur(22px) saturate(.62) brightness(.25);transform:scale(1.11);opacity:.72}.board-map{position:absolute;inset:0;background-size:cover;background-position:center;background-repeat:no-repeat;filter:saturate(.3) brightness(.18) blur(2px);opacity:.28;z-index:1}.board-shade{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 42%,rgba(0,0,0,.34) 100%),linear-gradient(180deg,rgba(4,20,31,.12),rgba(1,8,13,.28));z-index:1;pointer-events:none}
+.risk-map-host{position:absolute;inset:var(--mapTopInset) var(--mapSideInset) var(--mapBottomInset);z-index:4;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;overflow:hidden}.risk-svg{display:block;flex:0 0 auto;overflow:visible;filter:drop-shadow(0 20px 18px rgba(0,0,0,.38));touch-action:manipulation}.risk-land-shadow{fill:#05253b;opacity:.22;transform:translate(0,7px)}.risk-outline{fill:none;stroke:rgba(255,255,255,.92);stroke-width:5;stroke-linejoin:round;vector-effect:non-scaling-stroke}.adjacency-layer{opacity:.88}.graph-edge{stroke:rgba(255,255,255,.46);stroke-width:2.2;vector-effect:non-scaling-stroke;stroke-linecap:round}.graph-edge.maritime{stroke:#dcecff;stroke-dasharray:6 6;opacity:.9}.graph-edge.active{stroke:#ffe17d;stroke-width:4.4;filter:url(#softGlow)}.graph-edge.selected{stroke:#9de0ff;stroke-width:4.2;filter:url(#softGlow)}.graph-node{fill:#f4f8fb;opacity:.56}.graph-node.active{fill:#ffe17d;opacity:.95}.graph-node.selected{fill:#8fe0ff;opacity:.98}.island-shape{fill:#37b36a;stroke:#ebfff1;stroke-width:3;stroke-linejoin:round;vector-effect:non-scaling-stroke;filter:drop-shadow(0 2px 3px rgba(0,0,0,.18))}.inner-lake{fill:#7ddff7;fill-opacity:.88;stroke:#dff7ff;stroke-width:2;vector-effect:non-scaling-stroke}.river-path{fill:none;stroke:#9fe8ff;stroke-width:8;stroke-linecap:round;stroke-linejoin:round;opacity:.82;vector-effect:non-scaling-stroke}.river-path.thin{stroke-width:5;opacity:.78}.river-path.core{stroke:#dffaff;stroke-width:2.4;opacity:.95}.risk-region{fill:#2fad63;stroke:#d8f7e6;stroke-width:3.9;stroke-linejoin:round;vector-effect:non-scaling-stroke;cursor:pointer;transition:filter .16s,opacity .16s,stroke .16s,transform .16s}.risk-region:hover{filter:brightness(1.08);stroke:#fff;stroke-width:4.8}.risk-region.player{fill:#39b8ff;stroke:#dff7ff;filter:drop-shadow(0 0 14px rgba(57,184,255,.98)) brightness(1.06)}.risk-region.machine{fill:#ff5b75;stroke:#ffe1e6;filter:drop-shadow(0 0 14px rgba(255,91,117,.95)) brightness(1.05)}.risk-region.contested{fill:#ffc531;stroke:#fff4bb;filter:drop-shadow(0 0 14px rgba(255,197,49,.98)) brightness(1.08)}.risk-region.attackable{stroke:#fff19a;stroke-width:5.8;animation:riskPulse 1.15s ease-in-out infinite}.risk-region.machine-attackable{stroke:#ffb4c2;stroke-width:5.8;animation:riskPulse 1.15s ease-in-out infinite;filter:drop-shadow(0 0 14px rgba(255,145,165,.92))}.risk-region.island-glow{stroke:#fff4b5;stroke-width:5.8;filter:drop-shadow(0 0 18px rgba(255,239,140,.96)) brightness(1.1)}.risk-region.selected{stroke:#ffffff;stroke-width:6.2;filter:brightness(1.14)}.risk-region.conquered{animation:riskConquer .9s ease-out}.risk-token{pointer-events:auto;cursor:pointer;outline:none}.risk-token .badge{fill:rgba(8,20,36,.94);stroke:rgba(255,255,255,.98);stroke-width:2.2;vector-effect:non-scaling-stroke;filter:drop-shadow(0 3px 4px rgba(0,0,0,.42))}.risk-token .status-point{fill:#2fad63;stroke:#f5fff8;stroke-width:2.1;vector-effect:non-scaling-stroke;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}.risk-token text{fill:#fff;font-size:10.7px;font-weight:1000;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:#08284d;stroke-width:.9px;stroke-linejoin:round;font-family:Arial,sans-serif}.risk-token:hover .badge,.risk-token:focus-visible .badge{stroke:#fff59a;stroke-width:3.3}.risk-token.player .badge{fill:#1577d0;stroke:#f4fdff;filter:drop-shadow(0 0 6px rgba(71,182,255,.88))}.risk-token.player .status-point{fill:#39b8ff}.risk-token.machine .badge{fill:#c93257;stroke:#fff2f5;filter:drop-shadow(0 0 6px rgba(255,91,118,.82))}.risk-token.machine .status-point{fill:#ff5b75}.risk-token.contested .badge{fill:#bf8712;stroke:#fff8c8;filter:drop-shadow(0 0 6px rgba(255,213,76,.9))}.risk-token.contested .status-point{fill:#ffc531}.risk-token.attackable .status-point{stroke:#fff19a;stroke-width:3.2;filter:drop-shadow(0 0 6px rgba(255,241,154,.95))}.risk-token.machine-attackable .badge{stroke:#ffcad5;stroke-width:3.5;filter:drop-shadow(0 0 10px rgba(255,145,165,.88))}.risk-token.machine-attackable .status-point{stroke:#ffd7df;stroke-width:3.1;filter:drop-shadow(0 0 7px rgba(255,145,165,.88))}.risk-token.island-glow .badge{stroke:#fff4b5;stroke-width:3.8;filter:drop-shadow(0 0 12px rgba(255,236,122,.96))}.risk-token.island-glow .status-point{stroke:#fff8ce;stroke-width:3.3;filter:drop-shadow(0 0 8px rgba(255,236,122,.96))}.risk-tooltip{position:absolute;z-index:12;display:none;pointer-events:none;min-width:205px;max-width:290px;padding:10px 12px;border-radius:14px;background:rgba(3,12,20,.95);border:1px solid #456985;box-shadow:0 10px 30px rgba(0,0,0,.4);font-size:.8rem}.risk-tooltip.show{display:block}.risk-tooltip b{display:block;color:#fff}.risk-tooltip span{display:block;color:#bcd1e1}.risk-tooltip small{display:block;color:#8de0a8;font-weight:800;margin-top:4px}.graph-legend,.risk-legend{position:absolute;z-index:8;display:flex;gap:6px;flex-wrap:wrap;max-width:420px}.graph-legend{left:10px;bottom:10px;justify-content:flex-start}.risk-legend{right:10px;bottom:10px;justify-content:flex-end}.graph-legend span,.risk-legend span{display:flex;align-items:center;gap:5px;padding:5px 8px;border-radius:999px;background:rgba(4,13,23,.78);border:1px solid #27455f;font-size:.69rem;font-weight:800}.graph-legend i,.risk-legend i{display:block;width:11px;height:11px;border-radius:4px;border:1px solid rgba(255,255,255,.6)}.graph-legend .territory i{border-radius:50%;background:#0b1623;border:2px solid #f1f7fb}.graph-legend .border i{width:16px;height:0;border:none;border-top:3px solid rgba(255,255,255,.8);background:none;border-radius:0}.graph-legend .sea i{width:16px;height:0;border:none;border-top:3px dashed #dcecff;background:none;border-radius:0}.risk-legend .neutral i{background:#2fad63}.risk-legend .player i{background:#39b8ff}.risk-legend .machine i{background:#ff5b75}.risk-legend .contested i{background:#ffc531}@keyframes riskPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.32)}}@keyframes riskConquer{0%{filter:brightness(2.1)}100%{filter:brightness(1)}}
+.overlay-top{position:absolute;left:10px;right:10px;top:8px;display:flex;gap:8px;align-items:flex-start;justify-content:flex-end;z-index:7;pointer-events:none}.mission,.status-pill{pointer-events:auto;background:rgba(4,13,23,.82);border:1px solid #27455f;border-radius:14px;padding:7px 10px;backdrop-filter:blur(9px)}.mission{display:none}.mission b{display:block;margin-bottom:4px}.status-pill{margin-left:auto;white-space:nowrap;color:#dbe9f4;font-size:.92rem}.map-pill{margin-right:auto;margin-left:0;color:#fff0bb;border-color:#6a5c2f;background:rgba(15,24,34,.88);font-weight:800}
+.territory-info{position:absolute;right:12px;top:64px;z-index:8;display:none;max-width:320px;padding:12px 14px;border-radius:16px;background:rgba(4,13,23,.88);border:1px solid #27455f;backdrop-filter:blur(10px);box-shadow:0 14px 36px rgba(0,0,0,.24)}.territory-info.show{display:block}.territory-info h4{margin:0 0 6px;font-size:1rem}.territory-info .meta{color:#d5e5f3;font-size:.84rem;line-height:1.4}.territory-info .meta b{color:#fff}.territory-info ul{margin:8px 0 0 18px;padding:0;color:#b7cad8;font-size:.82rem}.territory-info .ok{color:#8de0a8;font-weight:800}.territory-info .warn{color:#ffe17d;font-weight:800}
+.mobile-tabs{position:absolute;right:12px;bottom:12px;z-index:9;display:none;gap:8px;flex-direction:column}.mobile-tabs .btn{box-shadow:none;padding:10px 12px}
+.toast{position:absolute;left:50%;top:16px;transform:translate(-50%,-10px);opacity:0;z-index:9;pointer-events:none;transition:.2s;padding:10px 14px;border-radius:999px;background:rgba(4,13,23,.92);border:1px solid #2d4c68;font-weight:900}.toast.show{opacity:1;transform:translate(-50%,0)}.toast.ok{border-color:rgba(57,208,138,.75)}.toast.bad{border-color:rgba(255,107,120,.75)}
+.machine-thinking{position:absolute;left:50%;top:50%;z-index:11;display:none;align-items:center;gap:13px;min-width:min(390px,82vw);padding:15px 20px;border-radius:20px;transform:translate(-50%,-50%);background:rgba(4,13,23,.94);border:2px solid rgba(255,107,133,.72);box-shadow:0 18px 54px rgba(0,0,0,.48),0 0 30px rgba(255,91,117,.22);backdrop-filter:blur(12px);pointer-events:none}.machine-thinking.show{display:flex;animation:thinkingAppear .22s ease-out}.machine-thinking .brain{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:#2b1020;border:1px solid #a8425e;font-size:1.6rem;animation:thinkingPulse 1s ease-in-out infinite}.machine-thinking b{display:block;color:#fff;font-size:1rem}.machine-thinking small{display:block;margin-top:3px;color:#c5d6e4;font-size:.78rem}.thinking-dots{display:flex;gap:5px;margin-left:auto}.thinking-dots i{display:block;width:8px;height:8px;border-radius:50%;background:#ff7891;animation:thinkingDot 1.05s ease-in-out infinite}.thinking-dots i:nth-child(2){animation-delay:.15s}.thinking-dots i:nth-child(3){animation-delay:.3s}@keyframes thinkingAppear{from{opacity:0;transform:translate(-50%,-45%) scale(.96)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}@keyframes thinkingPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}@keyframes thinkingDot{0%,70%,100%{opacity:.3;transform:translateY(0)}35%{opacity:1;transform:translateY(-5px)}}
+
+/* question modal style similar to Batalla */
+.q-window{width:min(1320px,96vw);max-height:96dvh;overflow-y:auto;overflow-x:hidden;background:linear-gradient(145deg,#fffef8,#f7efcf 60%,#e4c06b);border:2px solid #f5ce6d;border-radius:28px;color:#171003;box-shadow:0 30px 90px rgba(0,0,0,.55), inset 0 0 0 2px rgba(255,255,255,.7)}.q-head{padding:14px 16px;border-bottom:2px solid rgba(12,55,119,.18);background:linear-gradient(180deg,#0c4a9a,#073372);color:white;display:flex;align-items:center;gap:10px;border-radius:26px 26px 0 0}.q-head h3{margin:0;font-size:clamp(1.08rem,1.2vw,1.28rem)}.q-step{margin-left:auto;padding:6px 12px;border-radius:999px;background:#f7d86d;color:#203252;font-weight:1000;font-size:.98rem}.q-body{padding:14px 16px 16px}.q-tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.q-tags span{padding:6px 10px;border-radius:999px;background:#e8f1ff;border:1px solid rgba(7,60,140,.18);color:#063a88;font-size:.76rem;font-weight:1000;text-transform:uppercase;letter-spacing:.04em}.q-prompt{padding:18px 20px;border-radius:20px;background:linear-gradient(180deg,#fff,#f6f8ff);border:2px solid #90b7e7;border-left:9px solid #1457b0;box-shadow:0 8px 20px rgba(21,87,176,.08);font-family:Georgia,'Cambria Math','Times New Roman',serif;font-size:clamp(1.08rem,1.05vw,1.22rem);line-height:1.62;color:#15100a}.q-prompt b{color:#083885}.q-claim{margin-top:10px;padding:12px 14px;border-radius:15px;background:rgba(11,74,154,.09);border:2px solid rgba(11,74,154,.24);font-weight:900;color:#09356d}.q-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(320px,.9fr);gap:14px;margin-top:12px;align-items:start}.q-grid.no-graphic{grid-template-columns:1fr}.q-graphic{display:grid;align-self:start;border-radius:18px;padding:0;background:transparent;border:none}.q-graphic .gg-card{background:linear-gradient(180deg,#0f1f33,#08121f);border:1px solid #203b57;border-radius:18px;padding:12px;box-shadow:0 14px 26px rgba(0,0,0,.22);color:#eff7ff}.q-graphic .gg-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.q-graphic .gg-head b{font-size:1rem}.q-graphic .gg-head span{font-size:.72rem;color:#9ec4ea}.q-graphic .gg-stage{background:#07111d;border:1px solid #1e3855;border-radius:14px;padding:8px}.q-graphic svg{display:block;width:100%;height:auto;max-height:380px;border-radius:12px}.q-graphic .gg-toolbar{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.q-graphic .gg-toolbar span{display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:#0c1a2a;border:1px solid #244260;color:#dff3ff;font-size:.85rem}.q-graphic .gg-note{margin-top:8px;padding:8px 10px;border-radius:12px;background:rgba(255,222,120,.08);border:1px solid rgba(255,213,92,.35);color:#ffe7a3;font-size:.82rem;line-height:1.3}.options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.options.machine-audit{display:block}.machine-choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.machine-choice-card{position:relative;display:flex;align-items:center;gap:10px;min-height:70px;padding:12px 14px;border-radius:15px;border:2px solid rgba(11,74,154,.16);background:rgba(255,250,240,.72);font-family:Georgia,'Cambria Math','Times New Roman',serif;font-size:.98rem;font-weight:700;color:#24180b}.machine-choice-card .letter{display:grid;place-items:center;flex:0 0 auto;width:32px;height:32px;border-radius:50%;background:#6f8297;color:#fff;font-family:Inter,Arial,sans-serif;font-weight:1000}.machine-choice-card.selected-by-machine{border-color:#e35570;background:linear-gradient(180deg,#fff2f5,#ffe5eb);box-shadow:0 0 0 3px rgba(227,85,112,.12)}.machine-choice-card.selected-by-machine .letter{background:#c93257}.machine-choice-card .machine-mark{position:absolute;right:9px;top:7px;padding:3px 7px;border-radius:999px;background:#c93257;color:#fff;font-family:Inter,Arial,sans-serif;font-size:.62rem;font-weight:1000;text-transform:uppercase;letter-spacing:.03em}.audit-decision-title{margin:14px 0 8px;padding:10px 12px;border-radius:13px;background:#0c315d;color:#fff;text-align:center;font-family:Inter,Arial,sans-serif;font-weight:900}.audit-decision-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.audit-option{min-height:70px!important;justify-content:center!important;text-align:center!important;font-family:Inter,Arial,sans-serif!important}.audit-option.acierta{border-color:#3da86a;background:#effff4}.audit-option.falla{border-color:#d5525f;background:#fff0f2}.machine-response-label{display:block;font-family:Inter,Arial,sans-serif;font-size:.74rem;text-transform:uppercase;letter-spacing:.05em;color:#6e2c3f}.machine-response-value{display:flex;align-items:center;gap:10px;margin-top:6px;font-family:Georgia,'Cambria Math','Times New Roman',serif;font-size:1.06rem}.machine-response-value>b{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#c93257;color:#fff;font-family:Inter,Arial,sans-serif}.option{padding:14px 16px;border-radius:16px;border:2px solid rgba(11,74,154,.18);background:#fffaf0;text-align:left;color:#171003;font-family:Georgia,'Cambria Math','Times New Roman',serif;font-size:1.04rem;font-weight:700;min-height:84px;display:flex;align-items:center;gap:10px}.option:hover:not(:disabled),.option.selected{background:#eaf3ff;border-color:#1769d2;box-shadow:0 0 0 3px rgba(23,105,210,.1)}.option b{display:inline-grid;place-items:center;flex:0 0 auto;width:36px;height:36px;border-radius:50%;margin-right:4px;background:#0c4a9a;color:white;font-family:Inter,sans-serif;font-size:1.1rem}.option .choice-wrap{display:flex;align-items:center;justify-content:center;flex:1;min-width:0;text-align:center}.option .choice-wrap .choice-mx{display:block;width:100%;text-align:center}.feedback,.hint-box{display:none;margin-top:12px;padding:14px 16px;border-radius:15px;font-family:Georgia,'Cambria Math','Times New Roman',serif;line-height:1.62;font-size:1.02rem}.hint-box.show{display:block;background:linear-gradient(180deg,#fff8c8,#ffe6a0);border:2px solid #d5a625;color:#2a2107}.feedback.show{display:block}.feedback.ok{background:#ecfff1;border:2px solid #4bbf73;color:#153425}.feedback.bad{background:#fff0ee;border:2px solid #e45b5b;color:#4d1717}.feedback.warn{background:#fff8d8;border:2px solid #d5a625;color:#4a3505}.q-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.q-actions .btn.primary{margin-left:auto}.mx{color:#062344}.choice-mx{display:block;width:100%;text-align:center}.q-window .math-emph{font-weight:900;color:#09356d}.math-rendering{visibility:hidden}.q-window.compact .q-head{padding:12px 14px}.q-window.compact .q-body{padding:12px 14px 14px}.q-window.compact .q-tags span{padding:5px 8px;font-size:.7rem}.q-window.compact .q-prompt{padding:16px 18px;font-size:1rem;line-height:1.5}.q-window.compact .q-grid{grid-template-columns:minmax(0,1.36fr) minmax(250px,.78fr);gap:12px}.q-window.compact .q-grid.no-graphic{grid-template-columns:1fr}.q-window.compact .option{min-height:72px;padding:12px 14px;font-size:.98rem}.q-window.compact .option b{width:34px;height:34px;font-size:1rem}.q-window.compact .q-graphic .gg-toolbar,.q-window.compact .q-graphic .gg-note{display:none}.q-window.compact .q-graphic svg{max-height:320px}
+
+/* fullscreen gate */
+.fs-gate{position:fixed;inset:0;display:none;place-items:center;background:rgba(1,6,12,.94);z-index:500}.fs-gate.show{display:grid}.gate-card{width:min(560px,92vw);padding:28px;border-radius:26px;text-align:center;border:2px solid rgba(255,216,102,.56);background:#07152b;box-shadow:var(--shadow)}.gate-card h2{font-size:2rem;margin:14px 0 8px}.gate-card p{color:var(--muted)}.security-gate{z-index:560;background:rgba(8,3,8,.96)}.security-gate .gate-card{border-color:rgba(255,104,124,.72);background:linear-gradient(160deg,#2a0d17,#081323)}.security-count{display:inline-flex;gap:7px;align-items:center;margin:8px 0 16px;padding:7px 11px;border-radius:999px;background:#3a1420;border:1px solid #87364b;color:#ffd5dc;font-weight:900}.security-detail{margin:12px 0;padding:11px 13px;border-radius:13px;background:#120c18;border:1px solid #543044;color:#f2d9e2;text-align:left}.security-policy{font-size:.84rem;color:#c7aeb8!important}.security-gate .btn{min-width:230px}
+
+/* end */
+.end-wrap{display:grid;place-items:center;height:100%;padding:18px}.end-card{width:min(900px,100%);background:linear-gradient(160deg,rgba(14,31,49,.96),rgba(6,16,28,.96));border:1px solid #315170;border-radius:28px;box-shadow:var(--shadow);padding:24px}.end-grid{display:grid;grid-template-columns:1fr 260px;gap:18px}.summary-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}.summary{background:#0a1826;border:1px solid #28435b;border-radius:16px;padding:12px}.summary small{display:block;color:#9ab2c6}.summary strong{font-size:1.34rem}.ring{width:220px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#62ccff 0 var(--pct),#13273c var(--pct) 100%);padding:16px;margin:auto}.ring .in{width:100%;height:100%;border-radius:50%;background:#071420;border:1px solid #294660;display:grid;place-items:center}.ring b{font-size:3rem}.report{margin-top:12px;padding:12px 14px;border-left:4px solid var(--gold);background:#0b2033;border-radius:9px;color:#c7d8e8;line-height:1.55}
+
+@media (max-width:900px){:root{--hudH:112px;--mapTopInset:40px;--mapSideInset:6px;--mapBottomInset:6px}.setup-grid,.selector-row,.topics-grid,.map-grid,.avatar-grid,.summary-grid,.options,.q-grid,.end-grid,.machine-choice-grid,.audit-decision-grid{grid-template-columns:1fr}.hud{flex-wrap:wrap;align-content:flex-start}.brand{order:-2}.hud-spacer{display:none}.chip.hide-mobile{display:none}.mobile-tabs{display:flex}.board-shell{padding:6px}.risk-token text{font-size:18px}.overlay-top{justify-content:flex-end}.status-pill{margin-left:auto}.q-window{width:min(96vw,900px)}.q-grid{gap:10px}.q-graphic{min-height:0}.q-graphic .gg-head span,.q-graphic .gg-toolbar,.q-graphic .gg-note{display:none}.q-prompt{font-size:1rem}.option{min-height:72px}.territory-info{left:10px;right:10px;top:auto;bottom:56px;max-width:none}.graph-legend,.risk-legend{position:static;margin:8px 10px 0;max-width:none}}
+@media (max-width:600px){:root{--hudH:106px;--mapTopInset:36px;--mapSideInset:4px;--mapBottomInset:4px}.setup-card{padding:18px}.setup-head{display:block}.selector-btn{padding:14px}.avatar-options{grid-template-columns:repeat(3,1fr)}.map-card img{height:126px}.risk-token text{font-size:16px}.territory-info{max-width:94vw}.hud{padding:8px}.chip{font-size:.78rem;padding:7px 9px}.btn.small{font-size:.82rem;padding:8px 10px}.q-head{flex-wrap:wrap}.q-step{margin-left:0}}
+
+.q-graphic .tikz-card{position:relative;margin:0;background:#fff;border:2px solid #bed0e3;border-radius:18px;padding:10px;box-shadow:0 12px 26px rgba(31,66,102,.16);overflow:hidden}
+.q-graphic .tikz-card img{display:block;width:100%;height:auto;max-height:410px;object-fit:contain;border-radius:12px;background:#fff}
+.q-graphic .tikz-badge{position:absolute;right:16px;top:14px;z-index:2;padding:5px 9px;border-radius:999px;background:rgba(8,54,105,.9);color:#fff;font:800 .68rem/1 Inter,Arial,sans-serif;letter-spacing:.04em;text-transform:uppercase;box-shadow:0 4px 12px rgba(0,0,0,.16)}
+.q-graphic .tikz-card figcaption{display:grid;gap:3px;padding:9px 6px 2px;color:#18344f;font-family:Inter,Arial,sans-serif;line-height:1.25}
+.q-graphic .tikz-card figcaption b{font-size:.88rem}
+.q-graphic .tikz-card figcaption span{font-size:.76rem;color:#536f88}
+@media(max-width:760px){.q-graphic .tikz-card img{max-height:320px}.q-graphic .tikz-badge{position:static;display:inline-block;margin:0 0 6px}}
+</style>
+
+<script>
+window.MathJax={
+  tex:{
+    inlineMath:[["\\(","\\)"]],
+    displayMath:[["\\[","\\]"]],
+    processEscapes:true,
+    processEnvironments:true,
+    packages:{"[+]":["ams"]},
+    macros:{
+      dd:"{\\,\\mathrm{d}}",
+      R:"{\\mathbb{R}}",
+      N:"{\\mathbb{N}}",
+      Z:"{\\mathbb{Z}}",
+      Q:"{\\mathbb{Q}}",
+      sen:"\\operatorname{sen}",
+      arctg:"\\operatorname{arctg}"
+    },
+    tags:"none",
+    maxBuffer:20*1024
+  },
+  svg:{
+    fontCache:"local",
+    scale:1.14,
+    minScale:.78,
+    mtextInheritFont:false,
+    merrorInheritFont:true,
+    displayAlign:"center",
+    displayIndent:"0",
+    internalSpeechTitles:false
+  },
+  options:{
+    enableMenu:false,
+    skipHtmlTags:["script","noscript","style","textarea","pre","code"],
+    renderActions:{addMenu:[]}
+  },
+  startup:{typeset:false}
+};
+</script>
+<script defer src="mathjax/tex-svg-full.js"></script>
+<style>
+#hudMapBtn{display:none!important}
+.q-window mjx-container{
+  color:#062344;
+  max-width:100%;
+  text-rendering:optimizeLegibility;
+}
+.q-window mjx-container[jax="SVG"] svg{
+  max-width:100%;
+  height:auto;
+  overflow:visible;
+  shape-rendering:geometricPrecision;
+  text-rendering:geometricPrecision;
+}
+.q-prompt mjx-container{font-size:1.26em!important}
+.q-prompt mjx-container[display="true"]{font-size:1.58em!important;padding:.08rem 0}
+.option mjx-container{font-size:1.18em!important}
+.q-claim mjx-container{font-size:1.20em!important}
+.hint-box mjx-container,.feedback mjx-container{font-size:1.16em!important}
+.q-prompt .prompt-display{display:block;margin:.22rem 0 .08rem;text-align:center}
+.q-prompt .prompt-display mjx-container{margin:.12rem auto!important}
+.q-prompt .prompt-lead{display:block;margin-bottom:.14rem}
+.q-prompt .prompt-question-line{display:block}
+.q-graphic .gg-stage{overflow:hidden}
+.q-graphic .gg-stage svg text{font-family:Inter,Arial,sans-serif}
+.choice-wrap mjx-container{
+  display:inline-block!important;
+  margin:.08rem auto!important;
+}
+.q-prompt mjx-container[display="true"],
+.hint-box mjx-container[display="true"],
+.feedback mjx-container[display="true"],
+.q-claim mjx-container[display="true"]{
+  margin:.35rem 0!important;
+  text-align:center!important;
+}
+.q-window.compact .q-prompt mjx-container{font-size:1.18em!important}
+.q-window.compact .option mjx-container{font-size:1.10em!important}
+.q-window.compact .hint-box mjx-container,
+.q-window.compact .feedback mjx-container{font-size:1.08em!important}
+</style>
+<style>
+/* Presentación matemática de alta calidad — MathJax SVG */
+.q-prompt{font-size:clamp(1.08rem,1.15vw,1.28rem);line-height:1.72;letter-spacing:.002em}
+.math-rich-text{display:block;width:100%}
+.math-display-shell{display:block;width:100%;margin:.62rem 0;padding:.72rem 1rem;border:1px solid #bfd4ef;border-left:6px solid #1769d2;border-radius:14px;background:linear-gradient(180deg,#fbfdff,#edf5ff);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 5px 14px rgba(17,74,140,.07);overflow-x:auto;overflow-y:hidden;text-align:center}
+.math-display-shell.math-display-compact{margin:.48rem 0;padding:.56rem .78rem;border-left-width:4px;border-radius:12px}
+.q-window mjx-container{color:#061f43!important;max-width:100%;text-rendering:geometricPrecision;-webkit-font-smoothing:antialiased}
+.q-window mjx-container:not([display="true"]){display:inline-block!important;margin:0 .08em!important;vertical-align:-.13em}
+.q-window mjx-container[jax="SVG"]>svg{display:inline-block;max-width:100%;height:auto;overflow:visible;shape-rendering:geometricPrecision;text-rendering:geometricPrecision}
+.math-display-shell mjx-container[display="true"]{display:block!important;width:100%;margin:0!important;padding:0;text-align:center!important;overflow-x:auto;overflow-y:hidden}
+.math-display-shell mjx-container[jax="SVG"]>svg{display:block;margin:0 auto;min-height:1.55em}
+.q-prompt mjx-container{font-size:1.30em!important}
+.q-prompt .math-display-shell mjx-container{font-size:1.48em!important}
+.option mjx-container,.machine-choice-card mjx-container{font-size:1.21em!important}
+.q-claim mjx-container{font-size:1.24em!important}
+.hint-box mjx-container,.feedback mjx-container{font-size:1.19em!important}
+.option .choice-wrap,.machine-choice-card .choice-wrap{line-height:1.42}
+.option .choice-mx,.machine-choice-card .choice-mx{display:flex;width:100%;min-height:2.15rem;align-items:center;justify-content:center;text-align:center}
+.option mjx-container[jax="SVG"]>svg,.machine-choice-card mjx-container[jax="SVG"]>svg{max-height:3.15rem}
+.hint-box,.feedback{font-size:1.04rem;line-height:1.72}
+.math-rendering{visibility:hidden}
+@media(max-width:760px){.math-display-shell{padding:.58rem .66rem}.q-prompt .math-display-shell mjx-container{font-size:1.30em!important}.option mjx-container,.machine-choice-card mjx-container{font-size:1.10em!important}}
+@media print{.math-display-shell{box-shadow:none;background:#fff;border-color:#b8c9dc;break-inside:avoid}.q-window mjx-container[jax="SVG"]>svg{shape-rendering:geometricPrecision}}
+</style>
+</head>
+<body>
+<section id="setupScreen" class="screen active">
+  <div class="setup-wrap">
+    <div class="setup-card">
+      <div class="setup-head">
+        <div class="setup-title">
+          <div style="color:#88d7ff;font-weight:1000;text-transform:uppercase;letter-spacing:.16em;font-size:.78rem">Conquista territorial del primer corte</div>
+          <h1>Conquista Integral <span style="color:#66d0ff">v12.5.0</span></h1>
+          <p>Menú simple, selección por ventanas y mapa interactivo tipo Risk con regiones conquistables, dominio total y juego en pantalla completa.</p>
+          <div class="simple-badges"><span>Dominio total del mapa</span><span>Regiones interactivas tipo Risk</span><span>2 preguntas por conquista</span><span>SCORM 1.2</span><span>Control de integridad</span></div>
+        </div>
+      </div>
+      <div class="setup-grid">
+        <div class="field"><label>Nombre del estudiante</label><input id="studentName" placeholder="Escribe tu nombre"></div>
+        <div class="field"><label>Dificultad</label><select id="difficultySelect"><option value="apoyo">Apoyo</option><option value="standard" selected>Estándar</option><option value="reto">Reto</option></select></div>
+      </div>
+      <div class="selector-row">
+        <button id="chooseTopicsBtn" class="selector-btn"><b>Temas</b><span>Selecciona qué territorios aparecerán.</span><em id="topicsSummary">7 temas seleccionados</em></button>
+        <button id="chooseMapBtn" class="selector-btn"><b>Mapa</b><span>Elige el mundo feudal de la campaña.</span><em id="mapSummary">Realm of Mathematicians</em></button>
+        <button id="chooseAvatarBtn" class="selector-btn"><b>Avatares</b><span>Escoge al jugador y a la máquina.</span><em id="avatarSummary">🛡️ vs 🤖</em></button>
+      </div>
+      <div class="setup-actions"><button id="openHelpBtn" class="btn secondary">Cómo jugar</button><button id="startBtn" class="btn">Iniciar campaña</button></div>
+      <div id="setupWarn" class="setup-note hidden">Debes escribir el nombre y dejar al menos un tema activo.</div>
+    </div>
+  </div>
+</section>
+
+<section id="gameScreen" class="screen">
+  <div class="hud">
+    <div class="brand">Conquista Integral<small>Grafo feudal · modo Risk</small></div>
+    <div id="playerChip" class="chip player"></div>
+    <div id="machineChip" class="chip machine"></div>
+    <div id="turnChip" class="chip info">Tu turno</div>
+    <div id="scoreChip" class="chip score">Nota 0.0 / 5.0</div><div id="securityChip" class="chip security">Integridad 0/5</div>
+    <div class="hud-spacer"></div>
+    <button id="hudTopicsBtn" class="btn ghost small">Temas</button>
+    <button id="hudMapBtn" class="btn ghost small">Mapa</button>
+    <button id="hudAvatarBtn" class="btn ghost small">Avatares</button>
+    <button id="passTurnBtn" class="btn secondary small">Pasar</button>
+    <button id="rulesBtn" class="btn secondary small">Reglas</button>
+    <button id="fullscreenBtn" class="btn secondary small">Pantalla</button>
+    <button id="finishBtn" class="btn warn small">Finalizar</button>
+  </div>
+  <div class="board-shell">
+    <div id="board" class="board">
+      <div id="toast" class="toast"></div>
+      <div id="machineThinking" class="machine-thinking" aria-live="polite"><div class="brain">🤖</div><div><b id="machineThinkingTitle">La máquina está pensando…</b><small id="machineThinkingText">Analizando fronteras, territorios del estudiante y rutas de expansión.</small></div><div class="thinking-dots"><i></i><i></i><i></i></div></div>
+      <div id="boardBackdrop" class="board-backdrop"></div>
+      <div id="boardMap" class="board-map"></div>
+      <div class="board-shade"></div>
+      <div id="riskMapHost" class="risk-map-host"></div>
+      <div id="riskTooltip" class="risk-tooltip"></div>
+      <div class="overlay-top">
+        <div class="mission"><b id="missionTitle">Objetivo</b><div id="missionText">Conquista un territorio adyacente respondiendo 2 preguntas seguidas.</div></div>
+        <div class="status-pill map-pill" id="mapNamePill">Mapa · Europa Clásica</div>
+        <div class="status-pill" id="statusPill">Ronda 1 · Dominio total</div>
+      </div>
+      <div id="territoryInfo" class="territory-info"></div>
+      <div class="graph-legend"><span class="territory"><i></i>Territorio (nodo)</span><span class="border"><i></i>Frontera (adyacencia)</span><span class="sea"><i></i>Conexión marítima</span></div>
+      <div class="risk-legend"><span class="neutral"><i></i>Neutral</span><span class="player"><i></i>Estudiante</span><span class="machine"><i></i>Máquina</span><span class="contested"><i></i>En disputa</span></div>
+      <div class="mobile-tabs"><button id="mobileInfoBtn" class="btn secondary small">Info</button><button id="mobilePassBtn" class="btn secondary small">Pasar</button></div>
+    </div>
+  </div>
+</section>
+
+<section id="endScreen" class="screen"><div class="end-wrap"><div class="end-card"><div class="end-grid"><div><div style="color:#88d7ff;font-weight:1000;text-transform:uppercase;letter-spacing:.16em;font-size:.78rem">Resultado final</div><h1 id="endTitle" style="margin:.08em 0 .16em;font-size:2.6rem">Campaña finalizada</h1><p id="endSubtitle" style="color:#c4d7e7"></p><div class="report" id="reportText"></div><div class="summary-grid"><div class="summary"><small>Territorios finales</small><strong id="endTerritories">0 - 0</strong></div><div class="summary"><small>Conquistas del estudiante</small><strong id="endConquests">0</strong></div><div class="summary"><small>Penalizaciones</small><strong id="endPenalties">0</strong></div><div class="summary"><small>Auditoría correcta</small><strong id="endAudit">0%</strong></div><div class="summary"><small>Incidencias de integridad</small><strong id="endSecurity">0</strong></div><div class="summary"><small>Descuento de integridad</small><strong id="endSecurityPenalty">0.00</strong></div></div><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><button id="downloadBtn" class="btn">Descargar informe HTML</button><button id="printBtn" class="btn secondary">Imprimir informe</button><button id="restartBtn" class="btn secondary">Jugar otra vez</button></div></div><div><div id="gradeRing" class="ring" style="--pct:0%"><div class="in"><div style="text-align:center"><b id="endGrade">0.0</b><div style="color:#99b5c9">Nota final / 5.0</div></div></div></div></div></div></div></div></section>
+
+<!-- shared overlay -->
+<div id="modal" class="overlay"><div class="overlay-card"><div class="overlay-head"><h3 id="modalTitle">Ventana</h3><div style="margin-left:auto"></div><button id="closeModalBtn" class="btn ghost small">Cerrar</button></div><div id="modalBody" class="overlay-body"></div></div></div>
+
+<!-- question overlay -->
+<div id="questionOverlay" class="overlay"><div class="q-window"><div class="q-head"><h3 id="qTitle">Pregunta</h3><div class="q-step" id="qCounter">1 / 2</div></div><div class="q-body"><div class="q-tags"><span id="qTopicTag"></span><span id="qModeTag"></span><span id="qTerritoryTag"></span></div><div id="qPrompt" class="q-prompt"></div><div id="qClaim" class="q-claim hidden"></div><div class="q-grid"><div><div id="qOptions" class="options"></div><div id="qHint" class="hint-box"></div><div id="qFeedback" class="feedback"></div></div><div id="qGraphic" class="q-graphic"></div></div><div class="q-actions"><button id="hintBtn" class="btn secondary">Ver pista</button><button id="qContinueBtn" class="btn primary">Continuar</button></div></div></div></div>
+
+<!-- help overlay -->
+<div id="helpOverlay" class="overlay"><div class="overlay-card"><div class="overlay-head"><h3>Cómo jugar</h3><div style="margin-left:auto"></div><button id="closeHelpBtn" class="btn ghost small">Cerrar</button></div><div class="overlay-body"><div style="display:grid;gap:12px">
+<div style="padding:14px;border-radius:16px;background:#0a1826;border:1px solid #27445e"><b>1. Conquista</b><p style="margin:.4em 0 0;color:#c9d9e5">Toca o haz clic en un territorio <b>adyacente</b>. Cada territorio es una <b>región interactiva</b>. Si entra en disputa se vuelve dorado; si se conquista toma el color azul del estudiante o rojo de la máquina.</p></div>
+<div style="padding:14px;border-radius:16px;background:#0a1826;border:1px solid #27445e"><b>2. Error del jugador</b><p style="margin:.4em 0 0;color:#c9d9e5">Si fallas, pierdes <b>0.2</b> y pasa el turno a la máquina.</p></div>
+<div style="padding:14px;border-radius:16px;background:#0a1826;border:1px solid #27445e"><b>3. Auditoría de la máquina</b><p style="margin:.4em 0 0;color:#c9d9e5">La máquina responde 2 preguntas. Debes decidir si <b>acierta</b> o <b>se equivoca</b>. Si juzgas mal, también pierdes <b>0.2</b>.</p></div>
+<div style="padding:14px;border-radius:16px;background:#0a1826;border:1px solid #27445e"><b>4. Mapa tipo Risk</b><p style="margin:.4em 0 0;color:#c9d9e5">La adyacencia se determina por las <b>fronteras compartidas</b>. Cada territorio posee una sola insignia y un solo punto de estado debajo; puedes seleccionar tanto la región como su insignia, sin marcadores duplicados ni superposiciones.</p></div>
+<div style="padding:14px;border-radius:16px;background:#0a1826;border:1px solid #7b3f54"><b>5. Integridad de la sesión</b><p style="margin:.4em 0 0;color:#c9d9e5">Durante la campaña se bloquean el clic derecho, copiar, cortar, guardar, imprimir, ver código fuente y los atajos usuales de herramientas de desarrollo. Salir de pantalla completa, cambiar de pestaña o perder el foco pausa el juego y queda registrado. La primera incidencia es de advertencia; de la segunda a la cuarta se descuentan <b>0.05</b> puntos por incidencia. Al registrarse la <b>quinta incidencia</b>, el intento se anula de inmediato y la nota enviada a Brightspace queda definitivamente en <b>0.00</b>.</p></div>
+</div></div></div></div>
+
+<div id="fsGate" class="fs-gate"><div class="gate-card"><div style="font-size:2.2rem">🖥️</div><h2>Pantalla completa obligatoria</h2><p>Para jugar, el proyecto debe permanecer en pantalla completa. Si sales, el juego se pausa hasta volver a activarla.</p><button id="fsGateBtn" class="btn">Activar pantalla completa</button></div></div>
+
+<div id="securityGate" class="fs-gate security-gate" role="dialog" aria-modal="true" aria-labelledby="securityGateTitle"><div class="gate-card"><div style="font-size:2.35rem">🛡️</div><h2 id="securityGateTitle">Campaña pausada</h2><div id="securityGateCount" class="security-count">Incidencia 1</div><p id="securityGateText">Se detectó una salida del entorno protegido.</p><div id="securityGateDetail" class="security-detail"></div><p class="security-policy">Debes regresar a esta ventana y mantener la pantalla completa para continuar. La incidencia quedará incluida en el informe HTML y en el registro SCORM. La quinta incidencia anula el intento y fija la nota en 0.00.</p><button id="securityGateBtn" class="btn warn">Regresar y continuar</button></div></div>
+
+<script>
+const TOPICS=[
+{id:'sigma',name:'Notación sigma',short:'Σ',desc:'Series y sumatorias',color:'#2ec4ff'},
+{id:'area_curva',name:'Área bajo la curva',short:'A',desc:'Interpretación geométrica',color:'#ff9f1c'},
+{id:'integral_def',name:'Integral definida',short:'∫',desc:'Cálculo y propiedades',color:'#37d67a'},
+{id:'antideriv',name:'Antiderivadas',short:'F',desc:'Primitivas básicas',color:'#b86cff'},
+{id:'tfc',name:'Teorema Fundamental',short:'TFC',desc:'Conexión entre derivar e integrar',color:'#ffb000'},
+{id:'sustitucion',name:'Cambio de variable',short:'u',desc:'Sustitución algebraica',color:'#ff4d6d'},
+{id:'area_entre',name:'Área entre curvas',short:'C',desc:'Comparación de funciones',color:'#4e7bff'},
+];
+const QUESTIONS=[{"id":"S01","topic":"sigma","level":1,"prompt":"Al desarrollar \\(\\displaystyle \\sum_{i=1}^{4}(2i-1)\\), ¿qué suma se obtiene?","choices":["\\(1 + 3 + 5 + 7\\)","\\(3 + 5 + 7 + 9\\)","\\(1 + 2 + 3 + 4\\)","\\(2 + 4 + 6 + 8\\)"],"answer":0,"explanation":"Los términos son \\(2(1)-1=1\\), \\(2(2)-1=3\\), \\(2(3)-1=5\\) y \\(2(4)-1=7\\). Por tanto, la suma desarrollada es \\(1+3+5+7\\).","hint":"Sustituye \\(i=1,2,3,4\\) en el término \\(2i-1\\).","context":"all","graphic":null},{"id":"S02","topic":"sigma","level":1,"prompt":"Evalúa \\(\\displaystyle \\sum_{i=1}^{5} i\\).","choices":["\\(10\\)","\\(15\\)","\\(20\\)","\\(25\\)"],"answer":1,"explanation":"Se tiene \\(1+2+3+4+5=15\\). Equivalentemente, \\(\\frac{5(5+1)}{2}=15\\).","hint":"Suma los enteros de \\(1\\) a \\(5\\), o usa \\(\\frac{n(n+1)}{2}\\).","context":"all","graphic":null},{"id":"S03","topic":"sigma","level":2,"prompt":"Evalúa \\(\\displaystyle \\sum_{k=0}^{3}2^k\\).","choices":["\\(8\\)","\\(12\\)","\\(15\\)","\\(16\\)"],"answer":2,"explanation":"Al desarrollar: \\(2^0+2^1+2^2+2^3=1+2+4+8=15\\).","hint":"Incluye el término inicial \\(2^0=1\\).","context":"all","graphic":null},{"id":"S04","topic":"sigma","level":1,"prompt":"Si \\(c\\) es constante, ¿cuál es el valor de \\(\\displaystyle \\sum_{i=1}^{n}c\\)?","choices":["\\(c+n\\)","\\(c^n\\)","\\(nc\\)","\\(\\displaystyle \\frac{n}{c}\\)"],"answer":2,"explanation":"La constante \\(c\\) aparece \\(n\\) veces: \\(c+c+\\cdots+c=nc\\).","hint":"La suma contiene \\(n\\) términos, todos iguales a \\(c\\).","context":"all","graphic":null},{"id":"S05","topic":"sigma","level":3,"prompt":"Para \\(f(x)=x^2\\) en \\([0,2]\\), se divide el intervalo en \\(n\\) subintervalos iguales y se usan extremos derechos. ¿Cuál es la suma de Riemann?","choices":["\\(\\displaystyle \\frac{2}{n}\\sum_{i=1}^{n}\\left(\\frac{2i}{n}\\right)^2\\)","\\(\\displaystyle \\frac{1}{n}\\sum_{i=1}^{n}\\left(\\frac{i}{n}\\right)^2\\)","\\(\\displaystyle \\frac{2}{n}\\sum_{i=1}^{n}\\left(\\frac{i}{2n}\\right)^2\\)","\\(\\displaystyle 2\\sum_{i=1}^{n}\\left(\\frac{i}{n}\\right)^2\\)"],"answer":0,"explanation":"Como \\(\\Delta x=\\frac{2}{n}\\) y \\(x_i=\\frac{2i}{n}\\), la suma es \\(\\displaystyle \\sum_{i=1}^{n}f(x_i)\\Delta x=\\frac{2}{n}\\sum_{i=1}^{n}\\left(\\frac{2i}{n}\\right)^2\\).","hint":"Calcula primero \\(\\Delta x=\\frac{2}{n}\\) y luego el extremo derecho \\(x_i=\\frac{2i}{n}\\).","context":"all","graphic":"riemann_x2_right"},{"id":"S06","topic":"sigma","level":2,"prompt":"¿Qué propiedad permite escribir \\(\\displaystyle \\sum_{i=1}^{n}(a_i+b_i)=\\sum_{i=1}^{n}a_i+\\sum_{i=1}^{n}b_i\\)?","choices":["Linealidad de la sumatoria","Regla del producto","Teorema Fundamental","Propiedad telescópica"],"answer":0,"explanation":"Es la linealidad de la sumatoria: se puede separar la suma de dos sucesiones en la suma de sus sumatorias.","hint":"La operación distribuye sobre la suma de términos.","context":"all","graphic":null},{"id":"S07","topic":"sigma","level":2,"prompt":"Evalúa \\(\\displaystyle \\sum_{i=1}^{4}(i^2-i)\\).","choices":["\\(10\\)","\\(16\\)","\\(20\\)","\\(30\\)"],"answer":2,"explanation":"Se tiene \\(\\sum_{i=1}^{4}i^2=30\\) y \\(\\sum_{i=1}^{4}i=10\\). Por tanto, \\(30-10=20\\).","hint":"Usa la linealidad: separa \\(\\sum i^2\\) y \\(\\sum i\\).","context":"all","graphic":null},{"id":"S08","topic":"sigma","level":2,"prompt":"Una empresa produce \\(q_i\\) unidades durante el día \\(i\\). ¿Qué representa \\(\\displaystyle \\sum_{i=1}^{30}q_i\\)?","choices":["El promedio diario","La producción total de 30 días","La producción del día 30","La variación porcentual"],"answer":1,"explanation":"La expresión suma la producción de cada uno de los 30 días; representa la producción total del período.","hint":"Una sumatoria agrega todas las cantidades desde el primer hasta el último índice.","context":"business","graphic":null},{"id":"S09","topic":"sigma","level":3,"prompt":"Al hacer el cambio de índice \\(j=i-1\\), ¿cuál igualdad es correcta?","choices":["\\(\\displaystyle \\sum_{i=1}^{n}a_i=\\sum_{j=0}^{n-1}a_{j+1}\\)","\\(\\displaystyle \\sum_{i=1}^{n}a_i=\\sum_{j=0}^{n}a_{j+1}\\)","\\(\\displaystyle \\sum_{i=1}^{n}a_i=\\sum_{j=1}^{n+1}a_j\\)","\\(\\displaystyle \\sum_{i=1}^{n}a_i=n+a_i\\)"],"answer":0,"explanation":"Con \\(j=i-1\\), se tiene \\(i=j+1\\). Por eso, \\(\\displaystyle \\sum_{i=1}^{n}a_i=\\sum_{j=0}^{n-1}a_{j+1}\\).","hint":"Transforma simultáneamente el término y los límites: \\(i=1\\Rightarrow j=0\\) e \\(i=n\\Rightarrow j=n-1\\).","context":"all","graphic":null},{"id":"S10","topic":"sigma","level":1,"prompt":"Evalúa \\(\\displaystyle \\sum_{j=1}^{3}(j+2)\\).","choices":["\\(9\\)","\\(10\\)","\\(12\\)","\\(15\\)"],"answer":2,"explanation":"La suma es \\((1+2)+(2+2)+(3+2)=3+4+5=12\\).","hint":"Escribe explícitamente los tres términos correspondientes a \\(j=1,2,3\\).","context":"all","graphic":null},{"id":"A01","topic":"area_curva","level":1,"prompt":"Supón que \\(f(x)\\ge 0\\) en \\([a,b]\\). ¿Qué representa geométricamente \\(\\displaystyle \\int_a^b f(x)\\,dx\\)?","choices":["La longitud de la curva","El área bajo la curva y sobre el eje x","La pendiente promedio","El área de un rectángulo cualquiera"],"answer":1,"explanation":"Como \\(f\\) no es negativa, la integral definida coincide con el área de la región limitada por \\(y=f(x)\\), el eje \\(x\\) y las rectas \\(x=a\\) y \\(x=b\\).","hint":"La gráfica permanece sobre el eje \\(x\\) en todo el intervalo.","context":"all","graphic":"area_positive"},{"id":"A02","topic":"area_curva","level":1,"prompt":"Para \\(f(x)=3\\) en \\([1,5]\\), ¿cuál es el valor de \\(\\displaystyle \\int_1^5 3\\,dx\\)?","choices":["\\(8\\)","\\(12\\)","\\(15\\)","\\(18\\)"],"answer":1,"explanation":"El área es \\((5-1)\\cdot3=4\\cdot3=12\\).","hint":"La región es un rectángulo de base \\(5-1\\) y altura \\(3\\).","context":"all","graphic":"constant_rectangle"},{"id":"A03","topic":"area_curva","level":2,"prompt":"Si \\(f(x)=-2\\) en \\([0,3]\\), ¿cuáles son, respectivamente, la integral firmada y el área geométrica?","choices":["\\(-6\\) y \\(6\\)","\\(6\\) y \\(-6\\)","\\(-6\\) y \\(-6\\)","\\(6\\) y \\(6\\)"],"answer":0,"explanation":"La integral firmada es \\(\\int_0^3(-2)\\,dx=-6\\). El área geométrica del rectángulo es \\(3\\cdot2=6\\).","hint":"La región está debajo del eje \\(x\\): la integral es negativa, pero el área geométrica es positiva.","context":"all","graphic":"negative_rectangle"},{"id":"A04","topic":"area_curva","level":2,"prompt":"Para \\(f(x)=x\\) en \\([0,4]\\), ¿cuál es la suma de Riemann con cuatro subintervalos iguales y extremos izquierdos?","choices":["\\(4\\)","\\(6\\)","\\(8\\)","\\(10\\)"],"answer":1,"explanation":"La suma izquierda es \\(1[0+1+2+3]=6\\).","hint":"Aquí \\(\\Delta x=1\\) y las alturas se toman en \\(x=0,1,2,3\\).","context":"all","graphic":"riemann_left_x"},{"id":"A05","topic":"area_curva","level":2,"prompt":"Para \\(f(x)=x\\) en \\([0,4]\\), ¿cuál es la suma de Riemann con cuatro subintervalos iguales y extremos derechos?","choices":["\\(6\\)","\\(8\\)","\\(10\\)","\\(12\\)"],"answer":2,"explanation":"La suma derecha es \\(1[1+2+3+4]=10\\).","hint":"Aquí \\(\\Delta x=1\\) y las alturas se toman en \\(x=1,2,3,4\\).","context":"all","graphic":"riemann_right_x"},{"id":"A06","topic":"area_curva","level":2,"prompt":"Si \\(f\\) cambia de signo en \\([a,b]\\), ¿cómo se calcula el área geométrica total entre la gráfica y el eje \\(x\\)?","choices":["\\(\\displaystyle \\int_a^b f(x)\\,dx\\), sin considerar cambios de signo","\\(\\displaystyle \\int_a^b |f(x)|\\,dx\\), o separando en los ceros","\\(\\displaystyle \\left|\\int_a^b f(x)\\,dx\\right|\\), siempre","La derivada de \\(f\\)"],"answer":1,"explanation":"El área geométrica es \\(\\displaystyle \\int_a^b|f(x)|\\,dx\\). Equivalentemente, se divide el intervalo en los ceros de \\(f\\) y se cambia el signo de las integrales negativas.","hint":"Las partes situadas bajo el eje también deben contarse con área positiva.","context":"all","graphic":"signed_general"},{"id":"A07","topic":"area_curva","level":2,"prompt":"La tasa de entrada de agua a un tanque es \\(r(t)\\) litros por minuto. ¿Qué representa \\(\\displaystyle \\int_0^{10}r(t)\\,dt\\)?","choices":["La tasa final","El volumen acumulado en 10 minutos","La aceleración del flujo","El promedio, sin dividir"],"answer":1,"explanation":"La integral acumula la tasa de entrada durante 10 minutos. Sus unidades son litros, así que representa el volumen total de agua ingresado.","hint":"Multiplica conceptualmente las unidades: litros/minuto por minutos.","context":"engineering","graphic":"rate_area"},{"id":"A08","topic":"area_curva","level":3,"prompt":"Para \\(f(x)=x^2\\) en \\([0,2]\\), ¿qué aproximación se obtiene con dos rectángulos de punto medio?","choices":["\\(2\\)","\\(2.5\\)","\\(3\\)","\\(4\\)"],"answer":1,"explanation":"Como \\(\\Delta x=1\\), la suma es \\(1[(0.5)^2+(1.5)^2]=0.25+2.25=2.5\\).","hint":"Los subintervalos son \\([0,1]\\) y \\([1,2]\\); sus puntos medios son \\(0.5\\) y \\(1.5\\).","context":"all","graphic":"midpoint_x2_two"},{"id":"A09","topic":"area_curva","level":2,"prompt":"Si \\(f\\) es creciente en un intervalo, ¿qué tipo de aproximación produce normalmente una suma de Riemann con extremos izquierdos?","choices":["Una sobreestimación","Una subestimación","Exactamente igual siempre","Negativa"],"answer":1,"explanation":"Para una función creciente, los rectángulos izquierdos quedan por debajo de la gráfica; por ello, la suma suele ser una subestimación.","hint":"En cada subintervalo, el valor del extremo izquierdo es menor que los valores posteriores.","context":"all","graphic":"left_increasing"},{"id":"A10","topic":"area_curva","level":3,"prompt":"Una tasa de ventas \\(v(t)\\), medida en unidades por día, es positiva durante \\(0\\le t\\le T\\). ¿Qué representa \\(\\displaystyle \\int_0^T v(t)\\,dt\\)?","choices":["Las ventas acumuladas","El precio máximo","La derivada segunda","El costo fijo"],"answer":0,"explanation":"La integral representa el número total de unidades vendidas durante la campaña.","hint":"Integrar una tasa respecto al tiempo produce una cantidad acumulada.","context":"business","graphic":"sales_rate"},{"id":"I01","topic":"integral_def","level":1,"prompt":"Evalúa \\(\\displaystyle \\int_0^2 3x^2\\,dx\\).","choices":["\\(6\\)","\\(8\\)","\\(9\\)","\\(12\\)"],"answer":1,"explanation":"Por el Teorema Fundamental del Cálculo, \\([x^3]_0^2=2^3-0^3=8\\).","hint":"Una antiderivada de \\(3x^2\\) es \\(x^3\\).","context":"all","graphic":null},{"id":"I02","topic":"integral_def","level":2,"prompt":"Evalúa \\(\\displaystyle \\int_1^3(2x+1)\\,dx\\).","choices":["\\(8\\)","\\(10\\)","\\(12\\)","\\(14\\)"],"answer":1,"explanation":"Se obtiene \\(F(3)-F(1)=(9+3)-(1+1)=10\\).","hint":"Usa la antiderivada \\(F(x)=x^2+x\\).","context":"all","graphic":null},{"id":"I03","topic":"integral_def","level":1,"prompt":"¿Qué ocurre al intercambiar los límites de una integral definida?","choices":["\\(\\displaystyle \\int_a^b f(x)\\,dx=\\int_b^a f(x)\\,dx\\)","\\(\\displaystyle \\int_a^b f(x)\\,dx=-\\int_b^a f(x)\\,dx\\)","\\(\\displaystyle \\int_a^b f(x)\\,dx=0\\), siempre","\\(\\displaystyle \\int_a^b f(x)\\,dx=f(b)-f(a)\\)"],"answer":1,"explanation":"La propiedad correcta es \\(\\displaystyle \\int_a^b f(x)\\,dx=-\\int_b^a f(x)\\,dx\\).","hint":"Invertir la orientación del intervalo cambia el signo.","context":"all","graphic":null},{"id":"I04","topic":"integral_def","level":1,"prompt":"Para cualquier función integrable \\(f\\), ¿cuánto vale \\(\\displaystyle \\int_a^a f(x)\\,dx\\)?","choices":["\\(-1\\)","\\(0\\)","\\(1\\)","\\(f(a)\\)"],"answer":1,"explanation":"No existe acumulación sobre un intervalo de longitud cero; por tanto, la integral es \\(0\\).","hint":"El intervalo tiene longitud cero.","context":"all","graphic":null},{"id":"I05","topic":"integral_def","level":2,"prompt":"Si \\(a<c<b\\), ¿cuál identidad expresa la aditividad de la integral definida?","choices":["\\(\\displaystyle \\int_a^b f(x)\\,dx=\\int_a^c f(x)\\,dx+\\int_c^b f(x)\\,dx\\)","\\(\\displaystyle \\int_a^b f(x)\\,dx=\\int_a^c f(x)\\,dx-\\int_c^b f(x)\\,dx\\)","\\(\\displaystyle \\int_a^b f(x)\\,dx=\\left(\\int_a^c f(x)\\,dx\\right)\\left(\\int_c^b f(x)\\,dx\\right)\\)","\\(\\displaystyle \\int_a^b f(x)\\,dx=0\\)"],"answer":0,"explanation":"La integral sobre el intervalo completo es la suma de las integrales sobre sus dos partes: \\(\\displaystyle \\int_a^b f=\\int_a^c f+\\int_c^b f\\).","hint":"Divide el intervalo completo \\([a,b]\\) en los intervalos contiguos \\([a,c]\\) y \\([c,b]\\).","context":"all","graphic":"interval_split"},{"id":"I06","topic":"integral_def","level":2,"prompt":"Evalúa \\(\\displaystyle \\int_0^{\\pi}\\sin x\\,dx\\).","choices":["\\(0\\)","\\(1\\)","\\(2\\)","\\(\\pi\\)"],"answer":2,"explanation":"Se obtiene \\([-\\cos x]_0^{\\pi}=-\\cos\\pi+\\cos0=1+1=2\\).","hint":"En \\([0,\\pi]\\), \\(\\sin x\\ge0\\), y una antiderivada es \\(-\\cos x\\).","context":"all","graphic":"sin_positive"},{"id":"I07","topic":"integral_def","level":2,"prompt":"Sin calcular una antiderivada, determina \\(\\displaystyle \\int_{-2}^{2}x^3\\,dx\\).","choices":["\\(-4\\)","\\(0\\)","\\(4\\)","\\(8\\)"],"answer":1,"explanation":"Las áreas firmadas a ambos lados del origen se cancelan. Por simetría impar, la integral vale \\(0\\).","hint":"La función \\(x^3\\) es impar y el intervalo es simétrico.","context":"all","graphic":"odd_symmetry"},{"id":"I08","topic":"integral_def","level":3,"prompt":"Evalúa \\(\\displaystyle \\int_{-2}^{2}x^2\\,dx\\).","choices":["\\(\\displaystyle \\frac{8}{3}\\)","\\(\\displaystyle \\frac{16}{3}\\)","\\(8\\)","\\(16\\)"],"answer":1,"explanation":"Por simetría, \\(2\\int_0^2x^2\\,dx=2[x^3/3]_0^2=16/3\\).","hint":"La función \\(x^2\\) es par: puedes duplicar la integral en \\([0,2]\\).","context":"all","graphic":"even_symmetry"},{"id":"I09","topic":"integral_def","level":2,"prompt":"¿Cuál es la fórmula del valor promedio de una función \\(f\\) en \\([a,b]\\), con \\(a<b\\)?","choices":["\\(\\displaystyle \\int_a^b f(x)\\,dx\\)","\\(\\displaystyle (b-a)\\int_a^b f(x)\\,dx\\)","\\(\\displaystyle \\frac{1}{b-a}\\int_a^b f(x)\\,dx\\)","\\(f(b)-f(a)\\)"],"answer":2,"explanation":"El valor promedio es \\(\\displaystyle f_{\\mathrm{prom}}=\\frac{1}{b-a}\\int_a^b f(x)\\,dx\\).","hint":"Es la acumulación total dividida entre la longitud del intervalo.","context":"all","graphic":"average_value"},{"id":"I10","topic":"integral_def","level":3,"prompt":"El costo marginal de producir \\(q\\) unidades es \\(C'(q)=4q+10\\). ¿Cuánto aumenta el costo al pasar de \\(q=0\\) a \\(q=5\\)?","choices":["\\(\\$50\\)","\\(\\$75\\)","\\(\\$100\\)","\\(\\$150\\)"],"answer":2,"explanation":"El aumento es \\(\\displaystyle \\int_0^5(4q+10)\\,dq=[2q^2+10q]_0^5=100\\).","hint":"El cambio de costo es la integral del costo marginal entre los dos niveles de producción.","context":"business","graphic":"marginal_cost"},{"id":"P01","topic":"antideriv","level":1,"prompt":"¿Cuál es la familia de antiderivadas de \\(x^5\\)?","choices":["\\(5x^{4}+C\\)","\\(\\displaystyle \\frac{x^{6}}{6}+C\\)","\\(\\displaystyle \\frac{x^{4}}{4}+C\\)","\\(6x^{6}+C\\)"],"answer":1,"explanation":"Como \\(\\int x^5\\,dx=x^6/6+C\\), la opción correcta es \\(\\frac{x^6}{6}+C\\).","hint":"Aumenta el exponente en uno y divide entre el nuevo exponente.","context":"all","graphic":null},{"id":"P02","topic":"antideriv","level":1,"prompt":"Evalúa \\(\\displaystyle \\int(3x^2-4)\\,dx\\).","choices":["\\(x^{3}-4x+C\\)","\\(6x-4+C\\)","\\(x^{3}-4+C\\)","\\(3x^{3}-4x+C\\)"],"answer":0,"explanation":"Por linealidad, \\(\\int3x^2\\,dx=x^3\\) y \\(\\int(-4)\\,dx=-4x\\). El resultado es \\(x^3-4x+C\\).","hint":"Integra término a término.","context":"all","graphic":null},{"id":"P03","topic":"antideriv","level":2,"prompt":"Para \\(x\\ne0\\), evalúa \\(\\displaystyle \\int\\frac{1}{x}\\,dx\\).","choices":["\\(\\displaystyle \\frac{1}{x^2}+C\\)","\\(\\ln|x|+C\\)","\\(x\\ln x+C\\)","\\(e^x+C\\)"],"answer":1,"explanation":"En cualquier intervalo que no cruce \\(0\\), la derivada de \\(\\ln|x|\\) es \\(1/x\\). Por tanto, la familia es \\(\\ln|x|+C\\).","hint":"Este caso no se obtiene aplicando directamente la regla de potencias con exponente \\(-1\\).","context":"all","graphic":null},{"id":"P04","topic":"antideriv","level":1,"prompt":"Evalúa \\(\\displaystyle \\int e^x\\,dx\\).","choices":["\\(xe^{x}+C\\)","\\(e^{x}+C\\)","\\(\\displaystyle \\frac{e^{x}}{x}+C\\)","\\(\\ln x+C\\)"],"answer":1,"explanation":"Como \\(\\frac{d}{dx}e^x=e^x\\), la integral es \\(e^x+C\\).","hint":"La función \\(e^x\\) es su propia derivada.","context":"all","graphic":null},{"id":"P05","topic":"antideriv","level":1,"prompt":"Evalúa \\(\\displaystyle \\int\\cos x\\,dx\\).","choices":["\\(-\\sin (x)+C\\)","\\(\\sin (x)+C\\)","\\(\\tan (x)+C\\)","\\(-\\cos (x)+C\\)"],"answer":1,"explanation":"La familia de antiderivadas es \\(\\sin x+C\\).","hint":"Recuerda que \\(\\frac{d}{dx}\\sin x=\\cos x\\).","context":"all","graphic":null},{"id":"P06","topic":"antideriv","level":2,"prompt":"Evalúa \\(\\displaystyle \\int\\sec^2 x\\,dx\\).","choices":["\\(\\sec (x)+C\\)","\\(\\tan (x)+C\\)","\\(\\cot (x)+C\\)","\\(\\ln \\left|\\sec x\\right|+C\\)"],"answer":1,"explanation":"Como \\(\\frac{d}{dx}\\tan x=\\sec^2x\\), el resultado es \\(\\tan x+C\\).","hint":"Relaciona el integrando con la derivada de la tangente.","context":"all","graphic":null},{"id":"P07","topic":"antideriv","level":2,"prompt":"Evalúa \\(\\displaystyle \\int\\frac{1}{1+x^2}\\,dx\\).","choices":["\\(\\ln (1+x^{2})+C\\)","\\(\\arctan (x)+C\\)","\\(\\displaystyle \\frac{1}{1+x}+C\\)","\\(\\sin (x)+C\\)"],"answer":1,"explanation":"Como \\(\\frac{d}{dx}\\arctan x=\\frac{1}{1+x^2}\\), la integral es \\(\\arctan x+C\\).","hint":"Reconoce una derivada de función trigonométrica inversa.","context":"all","graphic":null},{"id":"P08","topic":"antideriv","level":2,"prompt":"¿Cuál es la familia de funciones cuya derivada es \\(6x-4\\)?","choices":["\\(3x^{2}-4x+C\\)","\\(6x^{2}-4+C\\)","\\(3x^{2}-4+C\\)","\\(x^{6}-4x+C\\)"],"answer":0,"explanation":"Integrando se obtiene \\(3x^2-4x+C\\), cuya derivada es \\(6x-4\\).","hint":"Deriva cada opción o integra \\(6x-4\\) término a término.","context":"all","graphic":null},{"id":"P09","topic":"antideriv","level":1,"prompt":"¿Por qué aparece una constante \\(C\\) en una integral indefinida?","choices":["Porque toda integral es positiva","Porque las constantes tienen derivada cero","Para cambiar unidades","Porque C es el límite superior"],"answer":1,"explanation":"La derivada de cualquier constante es cero; por eso todas las funciones \\(F(x)+C\\) tienen la misma derivada.","hint":"Dos antiderivadas de la misma función pueden diferir por una constante.","context":"all","graphic":null},{"id":"P10","topic":"antideriv","level":2,"prompt":"Si \\(C'(q)=6q+20\\), ¿cuál es la familia de funciones de costo compatible con ese costo marginal?","choices":["\\(C(q)=6q^{2}+20\\)","\\(C(q)=3q^{2}+20q+K\\)","\\(C(q)=6+20q+K\\)","\\(C(q)=q^{3}+20q\\)"],"answer":1,"explanation":"Se obtiene \\(C(q)=3q^2+20q+K\\). La constante \\(K\\) representa el costo fijo inicial.","hint":"Integra \\(6q\\) y \\(20\\) por separado.","context":"business","graphic":null},{"id":"T01","topic":"tfc","level":1,"prompt":"Si \\(\\displaystyle F(x)=\\int_0^x(t^2+1)\\,dt\\), ¿cuál es \\(F'(x)\\)?","choices":["\\(2x\\)","\\(x^{2}+1\\)","\\(\\displaystyle \\frac{x^{3}}{3}+x\\)","\\(t^{2}+1\\)"],"answer":1,"explanation":"La derivada de la función acumulación es el integrando evaluado en el límite superior: \\(F'(x)=x^2+1\\).","hint":"Aplica la primera parte del Teorema Fundamental del Cálculo.","context":"all","graphic":null},{"id":"T02","topic":"tfc","level":2,"prompt":"Evalúa \\(\\displaystyle \\frac{d}{dx}\\int_1^{x^2}\\cos t\\,dt\\).","choices":["\\(\\cos (x^{2})\\)","\\(2x \\cos (x^{2})\\)","\\(-2x \\sin (x^{2})\\)","\\(\\sin (x^{2})\\)"],"answer":1,"explanation":"Por TFC y regla de la cadena, el resultado es \\(\\cos(x^2)\\cdot2x=2x\\cos(x^2)\\).","hint":"Evalúa el integrando en \\(x^2\\) y multiplica por \\(\\frac{d}{dx}(x^2)\\).","context":"all","graphic":null},{"id":"T03","topic":"tfc","level":2,"prompt":"Evalúa \\(\\displaystyle \\frac{d}{dx}\\int_x^3\\sqrt{1+t^2}\\,dt\\).","choices":["\\(\\displaystyle \\sqrt{1+x^{2}}\\)","\\(\\displaystyle -\\sqrt{1+x^{2}}\\)","\\(\\displaystyle x/\\sqrt{1+x^{2}}\\)","\\(0\\)"],"answer":1,"explanation":"Por la regla de Leibniz, la derivada es \\(-\\sqrt{1+x^2}\\).","hint":"Un límite inferior variable aporta un signo negativo.","context":"all","graphic":null},{"id":"T04","topic":"tfc","level":1,"prompt":"Si \\(F'(x)=f(x)\\), ¿cómo se calcula \\(\\displaystyle \\int_a^b f(x)\\,dx\\)?","choices":["\\(F(a)+F(b)\\)","\\(F(b)-F(a)\\)","\\(f(b)-f(a)\\)","\\(F'(b)-F'(a)\\)"],"answer":1,"explanation":"La segunda parte del TFC establece \\(\\displaystyle \\int_a^b f(x)\\,dx=F(b)-F(a)\\).","hint":"Evalúa la antiderivada en el límite superior y resta su valor en el inferior.","context":"all","graphic":null},{"id":"T05","topic":"tfc","level":1,"prompt":"Si \\(\\displaystyle G(x)=\\int_2^x f(t)\\,dt\\), ¿cuánto vale \\(G(2)\\)?","choices":["\\(f(2)\\)","\\(1\\)","\\(0\\)","\\(2\\)"],"answer":2,"explanation":"Se obtiene \\(G(2)=\\int_2^2f(t)\\,dt=0\\).","hint":"Al sustituir \\(x=2\\), ambos límites coinciden.","context":"all","graphic":null},{"id":"T06","topic":"tfc","level":2,"prompt":"Si \\(\\displaystyle H(x)=\\int_0^x3t^2\\,dt\\), ¿cuál es la expresión de \\(H(x)\\)?","choices":["\\(x^{2}\\)","\\(x^{3}\\)","\\(3x^{3}\\)","\\(\\displaystyle \\frac{x^{3}}{3}\\)"],"answer":1,"explanation":"Como una antiderivada de \\(3t^2\\) es \\(t^3\\), se tiene \\(H(x)=[t^3]_0^x=x^3\\).","hint":"Integra respecto a \\(t\\) y luego evalúa entre \\(0\\) y \\(x\\).","context":"all","graphic":null},{"id":"T07","topic":"tfc","level":3,"prompt":"Para \\(\\displaystyle J(x)=\\int_{g(x)}^{h(x)}f(t)\\,dt\\), ¿cuál es \\(J'(x)\\)?","choices":["\\(f(h(x))h\\'(x)-f(g(x))g\\'(x)\\)","\\(f(h(x))-f(g(x))\\)","\\(f(x)\\big(h\\'(x)-g\\'(x)\\big)\\)","\\(h(x)-g(x)\\)"],"answer":0,"explanation":"La regla de Leibniz da \\(J'(x)=f(h(x))h'(x)-f(g(x))g'(x)\\).","hint":"El límite superior aporta signo positivo y el inferior signo negativo; aplica además la regla de la cadena.","context":"all","graphic":null},{"id":"T08","topic":"tfc","level":2,"prompt":"Si \\(R'(q)\\) es el ingreso marginal, ¿cómo se expresa el cambio de ingreso al pasar de \\(q=a\\) a \\(q=b\\)?","choices":["\\(R\\'(b)-R\\'(a)\\)","\\(\\displaystyle \\int_a^bR\\'(q)\\,dq=R(b)-R(a)\\)","\\(R(a)+R(b)\\)","\\(R\\'(a)R\\'(b)\\)"],"answer":1,"explanation":"Por el TFC, \\(\\displaystyle \\int_a^bR'(q)\\,dq=R(b)-R(a)\\).","hint":"Integra la tasa marginal en el intervalo de producción.","context":"business","graphic":null},{"id":"T09","topic":"tfc","level":2,"prompt":"Si \\(\\displaystyle S(x)=\\int_1^{2x+1}\\frac{1}{1+t^2}\\,dt\\), ¿cuál es \\(S'(x)\\)?","choices":["\\(\\displaystyle \\frac{1}{1+(2x+1)^2}\\)","\\(\\displaystyle \\frac{2}{1+(2x+1)^2}\\)","\\(\\displaystyle \\frac{2x}{1+x^2}\\)","\\(\\arctan(2x+1)\\)"],"answer":1,"explanation":"Por TFC y regla de la cadena, \\(S'(x)=\\frac{1}{1+(2x+1)^2}\\cdot2=\\frac{2}{1+(2x+1)^2}\\).","hint":"Evalúa el integrando en \\(2x+1\\) y multiplica por la derivada del límite superior.","context":"all","graphic":null},{"id":"T10","topic":"tfc","level":3,"prompt":"Una máquina afirma: «Si \\(\\displaystyle F(x)=\\int_0^x f(t)\\,dt\\), entonces \\(\\displaystyle F'(x)=\\int_0^x f'(t)\\,dt\\)». ¿Cuál es la evaluación correcta?","choices":["La afirmación es correcta siempre","Es falsa: en general \\(F'(x)=f(x)\\)","Es falsa: \\(F'(x)=0\\)","Solo es cierta si f es negativa"],"answer":1,"explanation":"En general, la primera parte del TFC da \\(F'(x)=f(x)\\). En cambio, \\(\\int_0^x f'(t)\\,dt=f(x)-f(0)\\).","hint":"Distingue entre derivar una función de acumulación e integrar la derivada de \\(f\\).","context":"all","graphic":null},{"id":"U01","topic":"sustitucion","level":2,"prompt":"Evalúa \\(\\displaystyle \\int2x(x^2+1)^3\\,dx\\).","choices":["\\(\\displaystyle \\frac{(x^2+1)^4}{4}+C\\)","\\(2(x^2+1)^4+C\\)","\\(\\displaystyle \\frac{(x^2+1)^3}{3}+C\\)","\\(x^2(x^2+1)^4+C\\)"],"answer":0,"explanation":"La integral se transforma en \\(\\int u^3\\,du=u^4/4+C\\). Al regresar a \\(x\\), resulta \\(\\frac{(x^2+1)^4}{4}+C\\).","hint":"Toma \\(u=x^2+1\\), de modo que \\(du=2x\\,dx\\).","context":"all","graphic":null},{"id":"U02","topic":"sustitucion","level":1,"prompt":"Evalúa \\(\\displaystyle \\int\\cos(3x)\\,dx\\).","choices":["\\(\\sin(3x)+C\\)","\\(\\displaystyle \\frac{1}{3}\\sin(3x)+C\\)","\\(3\\sin(x)+C\\)","\\(\\displaystyle -\\frac{1}{3}\\sin(3x)+C\\)"],"answer":1,"explanation":"Se obtiene \\(\\frac13\\int\\cos u\\,du=\\frac13\\sin u+C=\\frac13\\sin(3x)+C\\).","hint":"Usa \\(u=3x\\) y compensa el factor \\(du=3\\,dx\\).","context":"all","graphic":null},{"id":"U03","topic":"sustitucion","level":2,"prompt":"Evalúa \\(\\displaystyle \\int x e^{x^2}\\,dx\\).","choices":["\\(e^{x^2}+C\\)","\\(\\displaystyle \\frac{1}{2}e^{x^2}+C\\)","\\(x^2e^{x^2}+C\\)","\\(2e^{x^2}+C\\)"],"answer":1,"explanation":"La integral se convierte en \\(\\frac12\\int e^u\\,du=\\frac12e^u+C\\). Por tanto, el resultado es \\(\\frac12e^{x^2}+C\\).","hint":"Toma \\(u=x^2\\); entonces \\(x\\,dx=\\frac12du\\).","context":"all","graphic":null},{"id":"U04","topic":"sustitucion","level":2,"prompt":"Evalúa \\(\\displaystyle \\int_0^1\\frac{2x}{1+x^2}\\,dx\\).","choices":["\\(1\\)","\\(\\ln 2\\)","\\(2\\ln 2\\)","\\(e\\)"],"answer":1,"explanation":"Los límites cambian de \\(x=0,1\\) a \\(u=1,2\\). Así, \\(\\int_1^2\\frac{du}{u}=\\ln2\\).","hint":"Con \\(u=1+x^2\\), transforma también los límites.","context":"all","graphic":null},{"id":"U05","topic":"sustitucion","level":2,"prompt":"Evalúa \\(\\displaystyle \\int(2x+1)^5\\,dx\\).","choices":["\\(\\displaystyle \\frac{(2x+1)^6}{6}+C\\)","\\(\\displaystyle \\frac{(2x+1)^6}{12}+C\\)","\\(2(2x+1)^6+C\\)","\\(5(2x+1)^4+C\\)"],"answer":1,"explanation":"La integral queda \\(\\frac12\\int u^5\\,du=\\frac{u^6}{12}+C\\). Sustituyendo, resulta \\(\\frac{(2x+1)^6}{12}+C\\).","hint":"Toma \\(u=2x+1\\), de modo que \\(dx=du/2\\).","context":"all","graphic":null},{"id":"U06","topic":"sustitucion","level":2,"prompt":"Evalúa \\(\\displaystyle \\int\\sin x\\cos x\\,dx\\).","choices":["\\(\\displaystyle \\frac{\\sin^2(x)}{2}+C\\)","\\(\\displaystyle \\frac{\\cos^2(x)}{2}+C\\)","\\(-\\sin^2(x)+C\\)","\\(\\tan(x)+C\\)"],"answer":0,"explanation":"La integral se vuelve \\(\\int u\\,du=u^2/2+C\\). Por tanto, \\(\\frac{\\sin^2x}{2}+C\\).","hint":"Puedes tomar \\(u=\\sin x\\), pues \\(du=\\cos x\\,dx\\).","context":"all","graphic":null},{"id":"U07","topic":"sustitucion","level":3,"prompt":"Para \\(x>0\\), evalúa \\(\\displaystyle \\int\\frac{(\\ln x)^2}{x}\\,dx\\).","choices":["\\(\\displaystyle \\frac{(\\ln x)^3}{3}+C\\)","\\((\\ln x)^2+C\\)","\\(x(\\ln x)^2+C\\)","\\(3(\\ln x)^3+C\\)"],"answer":0,"explanation":"La integral se transforma en \\(\\int u^2\\,du=u^3/3+C\\). Así, resulta \\(\\frac{(\\ln x)^3}{3}+C\\).","hint":"Toma \\(u=\\ln x\\), de modo que \\(du=dx/x\\).","context":"all","graphic":null},{"id":"U08","topic":"sustitucion","level":2,"prompt":"Evalúa \\(\\displaystyle \\int_0^{\\pi/2}\\sin x\\cos x\\,dx\\).","choices":["\\(0\\)","\\(\\displaystyle \\frac{1}{2}\\)","\\(1\\)","\\(2\\)"],"answer":1,"explanation":"Se obtiene \\(\\int_0^1u\\,du=[u^2/2]_0^1=1/2\\).","hint":"Con \\(u=\\sin x\\), los límites cambian de \\(0\\) y \\(\\pi/2\\) a \\(0\\) y \\(1\\).","context":"all","graphic":null},{"id":"U09","topic":"sustitucion","level":2,"prompt":"En \\(\\displaystyle \\int x^2\\sqrt{x^3+1}\\,dx\\), ¿cuál es la sustitución más natural?","choices":["\\(u=x^{2}\\)","\\(\\displaystyle u=\\sqrt{x}\\)","\\(u=x^{3}+1\\)","\\(u=x+1\\)"],"answer":2,"explanation":"La elección \\(u=x^3+1\\) produce \\(du=3x^2\\,dx\\), por lo que absorbe el factor exterior salvo una constante.","hint":"Busca una expresión interna cuya derivada sea proporcional a \\(x^2\\).","context":"all","graphic":null},{"id":"U10","topic":"sustitucion","level":3,"prompt":"Evalúa \\(\\displaystyle \\int_0^2 6t(3t^2+1)^2\\,dt\\).","choices":["\\(2196\\)","\\(732\\)","\\(366\\)","\\(13\\)"],"answer":1,"explanation":"Con \\(du=6t\\,dt\\), los límites son \\(u=1\\) y \\(u=13\\). Entonces, \\(\\int_1^{13}u^2\\,du=\\frac{13^3-1}{3}=732\\).","hint":"Usa \\(u=3t^2+1\\) y transforma los límites \\(t=0\\) y \\(t=2\\).","context":"engineering","graphic":null},{"id":"C01","topic":"area_entre","level":2,"prompt":"¿Cuál es el área encerrada entre \\(y=2x\\) y \\(y=x^2\\) para \\(0\\le x\\le2\\)?","choices":["\\(\\displaystyle \\frac{2}{3}\\)","\\(1\\)","\\(\\displaystyle \\frac{4}{3}\\)","\\(2\\)"],"answer":2,"explanation":"El área es \\(\\displaystyle \\int_0^2(2x-x^2)\\,dx=[x^2-x^3/3]_0^2=4/3\\).","hint":"En \\([0,2]\\), la recta \\(y=2x\\) está sobre la parábola \\(y=x^2\\).","context":"all","graphic":"between_2x_x2"},{"id":"C02","topic":"area_entre","level":3,"prompt":"Las curvas \\(y=x+2\\) y \\(y=x^2\\) se intersectan en dos puntos. ¿Cuál es el área encerrada entre ellas?","choices":["\\(3\\)","\\(4\\)","\\(\\displaystyle \\frac{9}{2}\\)","\\(6\\)"],"answer":2,"explanation":"Las intersecciones ocurren en \\(x=-1\\) y \\(x=2\\). La recta está arriba, así que \\(\\int_{-1}^{2}(x+2-x^2)\\,dx=9/2\\).","hint":"Resuelve \\(x^2=x+2\\) para obtener los límites y determina cuál curva está arriba.","context":"all","graphic":"between_line_parabola"},{"id":"C03","topic":"area_entre","level":1,"prompt":"Al calcular un área entre curvas mediante tiras verticales, ¿qué expresión se integra respecto a \\(x\\)?","choices":["\\(\\displaystyle \\int(\\text{curva inferior}-\\text{curva superior})\\,dx\\)","\\(\\displaystyle \\int(\\text{curva superior}-\\text{curva inferior})\\,dx\\)","\\(\\displaystyle \\int(\\text{curva derecha}-\\text{curva izquierda})\\,dx\\)","El producto de las curvas"],"answer":1,"explanation":"Con tiras verticales, \\(A=\\int(y_{\\text{superior}}-y_{\\text{inferior}})\\,dx\\).","hint":"La altura de cada tira vertical es «curva superior menos curva inferior».","context":"all","graphic":"vertical_strips"},{"id":"C04","topic":"area_entre","level":2,"prompt":"Antes de plantear la integral del área encerrada por dos curvas, ¿qué paso suele determinar los límites de integración?","choices":["Derivarlas dos veces","Encontrar sus puntos de intersección","Multiplicarlas","Evaluarlas solo en \\(x=0\\)"],"answer":1,"explanation":"Se deben encontrar los puntos de intersección resolviendo la igualdad entre las dos funciones.","hint":"Los extremos de la región suelen ser los puntos donde las gráficas se cruzan.","context":"all","graphic":"intersections"},{"id":"C05","topic":"area_entre","level":3,"prompt":"Si dos curvas intercambian cuál está arriba dentro del intervalo, ¿cómo debe plantearse el área?","choices":["Usar una sola resta, sin revisar","Dividir la integral en los puntos de cruce","Cancelar toda el área","Integrar únicamente la curva superior"],"answer":1,"explanation":"Se divide la integral en cada punto de cruce, porque el orden de las curvas cambia y también cambia la resta correcta.","hint":"En cada tramo debe mantenerse la resta «superior menos inferior».","context":"all","graphic":"crossing_order"},{"id":"C06","topic":"area_entre","level":2,"prompt":"¿Cuál es el área entre \\(y=4-x^2\\) y el eje \\(x\\) para \\(-2\\le x\\le2\\)?","choices":["\\(\\displaystyle \\frac{16}{3}\\)","\\(8\\)","\\(\\displaystyle \\frac{32}{3}\\)","\\(16\\)"],"answer":2,"explanation":"El área es \\(\\displaystyle \\int_{-2}^{2}(4-x^2)\\,dx=32/3\\).","hint":"La parábola es no negativa y simétrica respecto del eje \\(y\\).","context":"all","graphic":"parabola_axis"},{"id":"C07","topic":"area_entre","level":2,"prompt":"La demanda \\(D(q)=10-q\\) y la oferta \\(S(q)=2+q\\) se intersectan en \\(q=4\\). ¿Cuál es el área entre ambas curvas para \\(0\\le q\\le4\\)?","choices":["\\(8\\)","\\(12\\)","\\(16\\)","\\(20\\)"],"answer":2,"explanation":"El área es \\(\\displaystyle \\int_0^4(8-2q)\\,dq=[8q-q^2]_0^4=16\\).","hint":"En ese intervalo, demanda menos oferta es \\(8-2q\\).","context":"business","graphic":"demand_supply"},{"id":"C08","topic":"area_entre","level":3,"prompt":"¿Cuál es el área total entre \\(y=x\\) y \\(y=x^3\\) en \\([-1,1]\\)?","choices":["\\(0\\)","\\(\\displaystyle \\frac{1}{4}\\)","\\(\\displaystyle \\frac{1}{2}\\)","\\(1\\)"],"answer":2,"explanation":"Por simetría, \\(A=2\\int_0^1(x-x^3)\\,dx=2(1/2-1/4)=1/2\\).","hint":"Las curvas cambian de orden en \\(x=0\\); usa simetría.","context":"all","graphic":"between_x_x3"},{"id":"C09","topic":"area_entre","level":2,"prompt":"Al calcular un área con tiras horizontales, ¿qué expresión se integra respecto a \\(y\\)?","choices":["\\(\\displaystyle \\int(\\text{derecha}-\\text{izquierda})\\,dy\\)","\\(\\displaystyle \\int(\\text{arriba}-\\text{abajo})\\,dy\\)","\\(\\displaystyle \\int(\\text{derecha}+\\text{izquierda})\\,dy\\)","\\(\\displaystyle \\int xy\\,dy\\)"],"answer":0,"explanation":"Con tiras horizontales, \\(A=\\int(x_{\\text{derecha}}-x_{\\text{izquierda}})\\,dy\\).","hint":"La longitud de una tira horizontal es «curva derecha menos curva izquierda».","context":"all","graphic":"horizontal_strips"},{"id":"C10","topic":"area_entre","level":3,"prompt":"¿Cuál es el área entre \\(y=|x|\\) y \\(y=x^2\\) en \\([-1,1]\\)?","choices":["\\(\\displaystyle \\frac{1}{6}\\)","\\(\\displaystyle \\frac{1}{3}\\)","\\(\\displaystyle \\frac{1}{2}\\)","\\(\\displaystyle \\frac{2}{3}\\)"],"answer":1,"explanation":"Por simetría, \\(A=2\\int_0^1(x-x^2)\\,dx=2(1/2-1/3)=1/3\\).","hint":"La región es simétrica; en \\([0,1]\\), se tiene \\(|x|=x\\ge x^2\\).","context":"all","graphic":"between_abs_parabola"}];
+const AVATARS=[{id:'knight',emoji:'🛡️',name:'Caballero'},{id:'wizard',emoji:'🧙',name:'Mago'},{id:'archer',emoji:'🏹',name:'Arquero'},{id:'queen',emoji:'👑',name:'Reina'},{id:'wolf',emoji:'🐺',name:'Lobo'},{id:'owl',emoji:'🦉',name:'Búho'},{id:'robot',emoji:'🤖',name:'Autómata'},{id:'dragon',emoji:'🐉',name:'Dragón'}];
+const MAPS=[
+{id:'m1',title:'Europa Clásica',file:'mapa_realm_of_mathematicians.png'},
+{id:'m2',title:'Europa Boreal',file:'mapa_great_atlas.png'},
+{id:'m3',title:'Europa Mediterránea',file:'mapa_realm_of_mathematica.png'},
+{id:'m4',title:'Europa Oriental',file:'mapa_mathematician_worldfold.png'},
+];
+const MATH_TERRITORY_NAMES=[['Carl Friedrich Gauss','GAU'],['Srinivasa Ramanujan','RAM'],['Johann Bernoulli','BER'],['Archimedes','ARC'],['Bonaventura Cavalieri','CAV'],['Bernhard Riemann','RIE'],['Isaac Newton','NEW'],['Gottfried Leibniz','LEI'],['Gaston Darboux','DAR'],['Pierre de Fermat','FER'],['Leonhard Euler','EUL'],['Augustin Cauchy','CAU'],['Isaac Barrow','BAR'],['James Gregory','GRE'],['Karl Weierstrass','WEI'],['Joseph Lagrange','LAG'],['Pierre-Simon Laplace','LAP'],['Joseph Fourier','FOU'],['Rene Descartes','DES'],['Emmy Noether','NOE'],['David Hilbert','HIL'],['Niels Abel','ABE'],['Henri Poincare','POI'],['Sofia Kovalevskaya','KOV'],['Euclid','EUC'],['Apollonius','APO'],['Thales','THA'],['Hypatia','HYP'],['Al-Khwarizmi','KHW'],['Blaise Pascal','PAS'],['Joseph-Louis Lagrange','JL1'],['Evariste Galois','GAL'],['George Boole','BOO'],['Georg Cantor','CAN'],['Kurt Godel','GOD'],['Alan Turing','TUR'],['John von Neumann','VON'],['Marya Agnesi','AGN'],['Pafnuty Chebyshev','CHE'],['Andrey Kolmogorov','KOL'],['Benoit Mandelbrot','MAN'],['Alexander Grothendieck','GRO'],['Terence Tao','TAO'],['Andrew Wiles','WIL'],['Sophie Germain','SGE'],['Ada Lovelace','ADA'],['Maryam Mirzakhani','MIR'],['Grigori Perelman','PER'],['Katherine Johnson','KAT'],['John Nash','NAS'],['Stefan Banach','BAN'],['Brook Taylor','TAY'],['Christiaan Huygens','HUY'],['Nicolò Tartaglia','TAR'],['Emilie du Chatelet','CHA'],['Brahmagupta','BRA'],['Joseph Liouville','LIO'],['Constantin Caratheodory','CAR']];
+const TERRITORIES=MATH_TERRITORY_NAMES.map((m,i)=>({id:`R${String(i+1).padStart(2,'0')}`,topic:'sigma',name:m[0],symbol:m[1],shortLabel:m[0],x:0,y:0,neighbors:[]}));
+const OUTER_ISLAND_IDS=new Set(['R51','R54','R55','R56','R57','R58']);
+function polyPath(pts){return 'M'+pts.map(p=>`${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' L')+' Z';}
+function pointOn(a,b,t){return {x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t};}
+function edgeSamples(a,b,seed,sign,amp1,amp2){
+  const dx=b.x-a.x, dy=b.y-a.y, len=Math.hypot(dx,dy)||1;
+  const nx=-dy/len, ny=dx/len;
+  const j1=Math.sin(seed*1.37)*3+Math.cos(seed*0.61)*2;
+  const j2=Math.cos(seed*1.11)*4+Math.sin(seed*0.43)*2;
+  const j3=Math.sin(seed*1.89)*3-Math.cos(seed*0.57)*2;
+  const p1=pointOn(a,b,.2), p2=pointOn(a,b,.48), p3=pointOn(a,b,.8);
+  return [
+    {x:p1.x+nx*(sign*(amp1*0.45)+j1), y:p1.y+ny*(sign*(amp1*0.45)+j1)},
+    {x:p2.x+nx*(sign*amp1+j2), y:p2.y+ny*(sign*amp1+j2)},
+    {x:p3.x+nx*(sign*(amp2*0.58)+j3), y:p3.y+ny*(sign*(amp2*0.58)+j3)}
+  ];
+}
+function buildOutlineFromEdges(v,he,ve){
+  const rows=v.length-1, cols=v[0].length-1, pts=[];
+  pts.push(v[0][0]);
+  for(let c=0;c<cols;c++) pts.push(...he[0][c],v[0][c+1]);
+  for(let r=0;r<rows;r++) pts.push(...ve[r][cols],v[r+1][cols]);
+  for(let c=cols-1;c>=0;c--) pts.push(...[...he[rows][c]].reverse(),v[rows][c]);
+  for(let r=rows-1;r>=0;r--) pts.push(...[...ve[r][0]].reverse(),v[r][0]);
+  return polyPath(pts);
+}
+function gauss(v,c,w){return Math.exp(-((v-c)*(v-c))/(2*w*w));}
+function warpPointByVariant(p,nx,ny,variant){
+  let x=p.x, y=p.y;
+  if(variant===0){
+    // Europa clásica: ibérica, itálica, balcánica, escandinava y europa oriental
+    x += -170*gauss(ny,.42,.17)*(1-nx)
+       + 42*gauss(nx,.08,.05)*gauss(ny,.18,.08)   // Irlanda/atlántico norte
+       + 58*gauss(nx,.10,.06)*gauss(ny,.70,.10)   // península ibérica
+       + 40*gauss(nx,.47,.05)*gauss(ny,.90,.06)   // italia
+       + 62*gauss(nx,.66,.06)*gauss(ny,.80,.08)   // balcánica
+       + 72*gauss(nx,.72,.06)*gauss(ny,.16,.09)   // escandinava
+       + 118*gauss(nx,.90,.10)*gauss(ny,.46,.16)  // este europeo
+       - 38*gauss(nx,.28,.06)*gauss(ny,.54,.11)   // golfo de Vizcaya
+       - 30*gauss(nx,.56,.06)*gauss(ny,.64,.08)   // adriático
+       - 28*gauss(nx,.63,.05)*gauss(ny,.30,.08);  // báltico
+    y += -34*gauss(nx,.72,.06)*gauss(ny,.16,.10)
+       + 26*gauss(nx,.10,.06)*gauss(ny,.76,.07)
+       + 46*gauss(nx,.47,.05)*gauss(ny,.94,.04)
+       + 24*gauss(nx,.66,.06)*gauss(ny,.84,.06)
+       - 18*gauss(nx,.86,.10)*gauss(ny,.38,.08);
+  } else if(variant===1){
+    // Europa boreal: gran escandinavia, islas británicas, báltico y península ibérica menor
+    x += -150*gauss(ny,.38,.17)*(1-nx)
+       + 36*gauss(nx,.08,.05)*gauss(ny,.24,.08)
+       + 48*gauss(nx,.12,.06)*gauss(ny,.68,.08)
+       + 34*gauss(nx,.46,.05)*gauss(ny,.88,.06)
+       + 52*gauss(nx,.65,.06)*gauss(ny,.78,.08)
+       + 96*gauss(nx,.70,.08)*gauss(ny,.12,.10)   // escandinavia larga
+       + 52*gauss(nx,.80,.05)*gauss(ny,.18,.08)   // finlandia / báltico oriental
+       + 134*gauss(nx,.91,.10)*gauss(ny,.46,.16)
+       - 36*gauss(nx,.30,.06)*gauss(ny,.48,.10)
+       - 34*gauss(nx,.60,.05)*gauss(ny,.28,.08)
+       - 26*gauss(nx,.58,.06)*gauss(ny,.64,.08);
+    y += -52*gauss(nx,.70,.07)*gauss(ny,.10,.09)
+       - 12*gauss(nx,.58,.06)*gauss(ny,.26,.08)
+       + 20*gauss(nx,.12,.06)*gauss(ny,.72,.07)
+       + 42*gauss(nx,.46,.05)*gauss(ny,.92,.05)
+       + 22*gauss(nx,.65,.06)*gauss(ny,.82,.06);
+  } else if(variant===2){
+    // Europa mediterránea: costa sur recortada, Italia y Grecia más marcadas, oriente menos ancho
+    x += -160*gauss(ny,.44,.17)*(1-nx)
+       + 34*gauss(nx,.08,.05)*gauss(ny,.18,.08)
+       + 60*gauss(nx,.10,.06)*gauss(ny,.72,.10)   // iberia
+       + 50*gauss(nx,.46,.05)*gauss(ny,.92,.06)   // italia fuerte
+       + 74*gauss(nx,.66,.06)*gauss(ny,.82,.08)   // grecia/balcanes
+       + 48*gauss(nx,.72,.05)*gauss(ny,.18,.08)   // escandinavia menor
+       + 98*gauss(nx,.88,.10)*gauss(ny,.46,.15)
+       - 30*gauss(nx,.26,.06)*gauss(ny,.54,.10)
+       - 46*gauss(nx,.56,.05)*gauss(ny,.66,.07)   // adriático/mediterráneo central
+       - 28*gauss(nx,.70,.04)*gauss(ny,.68,.05)   // egeo
+       - 18*gauss(nx,.60,.05)*gauss(ny,.28,.08);
+    y += -24*gauss(nx,.72,.06)*gauss(ny,.18,.08)
+       + 28*gauss(nx,.10,.06)*gauss(ny,.76,.07)
+       + 52*gauss(nx,.46,.05)*gauss(ny,.95,.04)
+       + 28*gauss(nx,.66,.05)*gauss(ny,.86,.05)
+       + 12*gauss(nx,.84,.08)*gauss(ny,.68,.06);
+  } else {
+    // Europa oriental: mayor expansión al este, mar negro marcado, penínsulas secundarias
+    x += -150*gauss(ny,.40,.17)*(1-nx)
+       + 38*gauss(nx,.08,.05)*gauss(ny,.20,.08)
+       + 54*gauss(nx,.11,.06)*gauss(ny,.70,.09)
+       + 36*gauss(nx,.45,.05)*gauss(ny,.90,.06)
+       + 60*gauss(nx,.66,.06)*gauss(ny,.80,.08)
+       + 62*gauss(nx,.72,.06)*gauss(ny,.18,.08)
+       + 146*gauss(nx,.93,.11)*gauss(ny,.44,.17)  // gran expansión oriental
+       - 28*gauss(nx,.28,.06)*gauss(ny,.54,.10)
+       - 24*gauss(nx,.58,.05)*gauss(ny,.30,.08)
+       - 44*gauss(nx,.76,.05)*gauss(ny,.62,.08);  // mar negro
+    y += -34*gauss(nx,.72,.06)*gauss(ny,.16,.09)
+       + 22*gauss(nx,.11,.06)*gauss(ny,.74,.07)
+       + 42*gauss(nx,.45,.05)*gauss(ny,.94,.04)
+       + 22*gauss(nx,.66,.06)*gauss(ny,.84,.05)
+       + 10*gauss(nx,.90,.10)*gauss(ny,.54,.05);
+  }
+  return {x,y};
+}
+function generateIslandMap(variant=0){
+  const rows=5, cols=10;
+  const profiles=[
+    // Europa Clásica: penínsulas atlánticas, mediterráneas y orientales.
+    {left:[336,212,142,152,238,352], right:[844,946,1128,1136,1094,938], y:[92,148,238,350,492,610], ampX:17, ampY:18},
+    // Europa Boreal: costa septentrional más marcada.
+    {left:[326,206,140,152,244,362], right:[856,948,1140,1148,1098,946], y:[84,142,232,344,488,606], ampX:18, ampY:18},
+    // Europa Mediterránea: costa sur más recortada.
+    {left:[330,210,144,150,236,350], right:[854,950,1134,1142,1092,944], y:[96,152,242,348,488,606], ampX:17, ampY:19},
+    // Europa Oriental: mayor extensión hacia el este.
+    {left:[314,196,136,146,228,342], right:[876,986,1176,1188,1152,1010], y:[90,148,238,344,490,608], ampX:18, ampY:18}
+    ][variant] || {left:[240,150,118,136,200,304], right:[980,1100,1180,1170,1130,990], y:[90,150,240,350,490,610], ampX:18, ampY:20};
+  const v=[];
+  for(let r=0;r<=rows;r++){
+    const row=[];
+    for(let c=0;c<=cols;c++){
+      const nx=c/cols, ny=r/rows;
+      const baseX=profiles.left[r] + (profiles.right[r]-profiles.left[r])*nx;
+      const waveX=(c===0||c===cols)?0:(Math.sin(c*0.84+r*0.66+variant*0.95)*profiles.ampX + Math.cos(c*0.43-r*0.49+variant)*profiles.ampX*0.28);
+      const baseY=profiles.y[r] + Math.sin(nx*Math.PI)*(variant===1?8:variant===2?12:10)*(r<2?-0.2:r>3?0.2:0.06);
+      const waveY=(r===0||r===rows?0.45:1)*(Math.sin(nx*Math.PI*(1.1+variant*0.07))*profiles.ampY + Math.cos(c*0.58+r*0.79+variant)*profiles.ampY*0.3);
+      row.push(warpPointByVariant({x:baseX+waveX,y:baseY+waveY},nx,ny,variant));
+    }
+    v.push(row);
+  }
+  const he=[], ve=[];
+  for(let r=0;r<=rows;r++){
+    he[r]=[];
+    for(let c=0;c<cols;c++){
+      const a=v[r][c], b=v[r][c+1];
+      let sign=((r+c+variant)%2?1:-1), amp1=18, amp2=12;
+      if(r===0){sign=-1; amp1=26; amp2=18;}
+      if(r===rows){sign=1; amp1=26; amp2=18;}
+      he[r][c]=edgeSamples(a,b,11+r*17+c*9+variant*23,sign,amp1,amp2);
+    }
+  }
+  for(let r=0;r<rows;r++){
+    ve[r]=[];
+    for(let c=0;c<=cols;c++){
+      const a=v[r][c], b=v[r+1][c];
+      let sign=((r+c+variant)%2?1:-1), amp1=18, amp2=12;
+      if(c===0){sign=1; amp1=24; amp2=16;}
+      if(c===cols){sign=-1; amp1=24; amp2=16;}
+      ve[r][c]=edgeSamples(a,b,101+r*19+c*13+variant*29,sign,amp1,amp2);
+    }
+  }
+  const regions=[];
+  const idAt=(r,c)=> (r<0||r>=rows||c<0||c>=cols)?null:`R${String(r*cols+c+1).padStart(2,'0')}`;
+  const centroid=pts=>({x:pts.reduce((a,p)=>a+p.x,0)/pts.length,y:pts.reduce((a,p)=>a+p.y,0)/pts.length});
+  const addRegion=(id,pts,neighbors,tokenDx=0,tokenDy=0)=>{
+    const c=centroid(pts);
+    regions.push({id,path:polyPath(pts),x:c.x+tokenDx,y:c.y+tokenDy,neighbors:[...new Set(neighbors.filter(Boolean))]});
+  };
+  for(let r=0;r<rows;r++){
+    for(let c=0;c<cols;c++){
+      const tl=v[r][c], tr=v[r][c+1], br=v[r+1][c+1], bl=v[r+1][c];
+      const top=he[r][c], right=ve[r][c+1], bottom=[...he[r+1][c]].reverse(), left=[...ve[r][c]].reverse();
+      // Dos celdas occidentales se dividen para integrar TAY y HUY en el continente.
+      // Así quedan exactamente seis islas exteriores: BAN, TAR, CHA, BRA, LIO y CAR.
+      if(c===0 && (r===1||r===2)){
+        const leftForward=ve[r][c], rightForward=ve[r][c+1];
+        const midL=leftForward[1], midR=rightForward[1];
+        const topPts=[tl,...top,tr,rightForward[0],midR,midL,leftForward[0]];
+        const bottomPts=[midL,midR,rightForward[2],br,...bottom,bl,leftForward[2]];
+        if(r===1){
+          addRegion('R52',topPts,['R01','R11','R12'],4,-2);       // Brook Taylor
+          addRegion('R11',bottomPts,['R52','R53','R12','R01'],14,-1); // Euler
+        }else{
+          addRegion('R53',topPts,['R11','R21','R22','R52'],-8,3);   // Huygens
+          addRegion('R21',bottomPts,['R53','R31','R22'],5,4);       // Hilbert
+        }
+        continue;
+      }
+      const pts=[tl,...top,tr,...right,br,...bottom,bl,...left];
+      const neigh=[];
+      if(c>0) neigh.push(idAt(r,c-1));
+      if(c<cols-1) neigh.push(idAt(r,c+1));
+      if(r>0) neigh.push(idAt(r-1,c));
+      if(r<rows-1) neigh.push(idAt(r+1,c));
+      if((r+c+variant)%3===0 && r>0 && c<cols-1) neigh.push(idAt(r-1,c+1));
+      if((r+c+variant)%3===1 && r<rows-1 && c>0) neigh.push(idAt(r+1,c-1));
+      addRegion(idAt(r,c),pts,neigh,0,(r===0?(c%2?5:-4):0));
+    }
+  }
+  return {outline:buildOutlineFromEdges(v,he,ve),regions};
+}
+function smoothPath(points,closed=false){
+  if(!points||!points.length)return '';
+  if(points.length<3)return polyPath(points);
+  let d=`M${points[0].x.toFixed(1)},${points[0].y.toFixed(1)}`;
+  for(let i=1;i<points.length-1;i++){
+    const xc=(points[i].x+points[i+1].x)/2, yc=(points[i].y+points[i+1].y)/2;
+    d+=` Q ${points[i].x.toFixed(1)},${points[i].y.toFixed(1)} ${xc.toFixed(1)},${yc.toFixed(1)}`;
+  }
+  const last=points[points.length-1];
+  d+=` T ${last.x.toFixed(1)},${last.y.toFixed(1)}`;
+  return closed?d+' Z':d;
+}
+function polyClosed(points){return polyPath(points);}
+function islandPolygon(cx,cy,rx,ry,seed=0,rot=0){
+  const pts=[];
+  const n=8;
+  for(let i=0;i<n;i++){
+    const a=rot + (Math.PI*2*i/n);
+    const jitter=1 + 0.16*Math.sin(seed*0.7+i*1.21) + 0.08*Math.cos(seed*1.17+i*0.87);
+    pts.push({x:cx+Math.cos(a)*rx*jitter,y:cy+Math.sin(a)*ry*jitter});
+  }
+  return polyPath(pts);
+}
+function islandRegion(id,cx,cy,rx,ry,seed,neighbors,rot=0){
+  return {id,path:islandPolygon(cx,cy,rx,ry,seed,rot),x:cx,y:cy,neighbors:[...new Set(neighbors)]};
+}
+function extraIslandRegions(variant){
+  const drift=[
+    {ban:[82,58],tar:[178,716],cha:[414,728],bra:[628,740],lio:[818,730],car:[1006,714]},
+    {ban:[88,56],tar:[184,714],cha:[420,730],bra:[638,738],lio:[826,728],car:[1000,716]},
+    {ban:[84,60],tar:[176,718],cha:[410,730],bra:[632,742],lio:[824,732],car:[1010,718]},
+    {ban:[80,58],tar:[182,716],cha:[416,732],bra:[640,740],lio:[832,730],car:[1016,716]}
+  ][variant] || {ban:[82,58],tar:[178,716],cha:[414,728],bra:[628,740],lio:[818,730],car:[1006,714]};
+  return [
+    islandRegion('R51',drift.ban[0],drift.ban[1],46,34,1+variant*10,['R01'],.08),
+    islandRegion('R54',drift.tar[0],drift.tar[1],50,36,4+variant*10,['R41','R42','R55'],-.08),
+    islandRegion('R55',drift.cha[0],drift.cha[1],54,39,5+variant*10,['R54','R45','R46','R56'],.05),
+    islandRegion('R56',drift.bra[0],drift.bra[1],57,42,6+variant*10,['R55','R46','R47','R57'],-.04),
+    islandRegion('R57',drift.lio[0],drift.lio[1],54,40,7+variant*10,['R56','R47','R48','R58'],.07),
+    islandRegion('R58',drift.car[0],drift.car[1],58,42,8+variant*10,['R57','R48','R49','R50'],-.05)
+  ];
+}
+function decoForVariant(variant){
+  if(variant===0){
+    return {
+      rivers:[], lakes:[],
+      islands:[]
+    };
+  }
+  if(variant===1){
+    return {
+      rivers:[], lakes:[],
+      islands:[]
+    };
+  }
+  if(variant===2){
+    return {
+      rivers:[], lakes:[],
+      islands:[]
+    };
+  }
+  return {
+    rivers:[], lakes:[],
+    islands:[]
+    };
+}
+function normalizeRegionGraph(regions){
+  const byId=Object.fromEntries(regions.map(r=>[r.id,r]));
+  regions.forEach(r=>{r.neighbors=[...new Set((r.neighbors||[]).filter(id=>id!==r.id&&byId[id]))];});
+  regions.forEach(r=>r.neighbors.forEach(id=>{const other=byId[id];if(other&&!other.neighbors.includes(r.id))other.neighbors.push(r.id);}));
+  return regions;
+}
+const MAP_REGIONS={
+  m1:(()=>{const b=generateIslandMap(0),d=decoForVariant(0),ir=extraIslandRegions(0),regions=normalizeRegionGraph([...b.regions,...ir]); return {...b,...d,regions};})(),
+  m2:(()=>{const b=generateIslandMap(1),d=decoForVariant(1),ir=extraIslandRegions(1),regions=normalizeRegionGraph([...b.regions,...ir]); return {...b,...d,regions};})(),
+  m3:(()=>{const b=generateIslandMap(2),d=decoForVariant(2),ir=extraIslandRegions(2),regions=normalizeRegionGraph([...b.regions,...ir]); return {...b,...d,regions};})(),
+  m4:(()=>{const b=generateIslandMap(3),d=decoForVariant(3),ir=extraIslandRegions(3),regions=normalizeRegionGraph([...b.regions,...ir]); return {...b,...d,regions};})()
+};
+const SECURITY_CONFIG={graceIncidents:1,penaltyPerIncident:0.05,maxPenalty:1,disqualifyAt:5,duplicateWindowMs:1400,blurDelayMs:320};
+const state={student:'',difficulty:'standard',round:1,selectedTopics:TOPICS.map(t=>t.id),mapId:'m1',playerAvatar:'knight',machineAvatar:'robot',phase:'setup',territories:[],selectedTerritory:null,current:null,currentPair:[],currentIndex:0,targetId:null,ended:false,conquests:0,penalties:0,securityIncidents:0,securityPenalty:0,securityEvents:[],securityDisqualified:false,securityPaused:false,securityLastAt:0,securityIgnoreUntil:0,securityResumeAction:null,ownAnswered:0,ownCorrect:0,auditAnswered:0,auditCorrect:0,records:[],topicStats:{},statusText:'',lastToast:null,machinePickTimer:null,machineQuestionTimer:null,machineThinking:false,reportDownloaded:false,currentHintUsed:false};
+const $=id=>document.getElementById(id);
+const shuffle=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const SCORM=(()=>{let api=null,initialized=false;function find(w){let n=0;while(w&&n<15){if(w.API)return w.API;w=w.parent;n++}return null}function init(){try{api=find(window)||find(window.opener);if(api)initialized=api.LMSInitialize('')==='true';}catch(e){}return initialized}function get(k){try{return initialized?api.LMSGetValue(k):''}catch(e){return ''}}function set(k,v){try{return initialized&&api.LMSSetValue(k,String(v))==='true'}catch(e){return false}}function save(score,status,loc,summary){if(!initialized)return false;set('cmi.core.score.min','0');set('cmi.core.score.max','5');set('cmi.core.score.raw',Number(score).toFixed(2));set('cmi.core.lesson_status',status);set('cmi.core.lesson_location',loc||'game');set('cmi.suspend_data',JSON.stringify(summary||{}).slice(0,3500));try{api.LMSCommit('')}catch(e){}return true}function finish(){if(!initialized)return false;try{api.LMSCommit('');const ok=api.LMSFinish('')==='true';initialized=false;return ok}catch(e){return false}}return{init,get,save,finish,connected:()=>initialized}})();
+
+function topicBy(id){return TOPICS.find(t=>t.id===id)}
+function mapBy(id){return MAPS.find(m=>m.id===id)}
+function avatarBy(id){return AVATARS.find(a=>a.id===id)}
+function territoryBy(id){return state.territories.find(t=>t.id===id)}
+function countOwner(owner){return state.territories.filter(t=>t.owner===owner).length}
+function calculateGrade(){if(state.securityDisqualified)return 0;return clamp(state.conquests*0.3-state.penalties*0.2-state.securityPenalty,0,5)}
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');syncFullscreenGate()}
+function showToast(text,type='ok'){const t=$('toast');t.textContent=text;t.className='toast show '+type;clearTimeout(state.lastToast);state.lastToast=setTimeout(()=>t.className='toast',1800)}
+function difficultyConfig(){if(state.difficulty==='apoyo')return{machineCorrect:.55};if(state.difficulty==='reto')return{machineCorrect:.8};return{machineCorrect:.67}}
+function setStatus(text){state.statusText=text;$('missionText').textContent=text}
+
+function updateSetupSummary(){$('topicsSummary').textContent=`${state.selectedTopics.length} temas seleccionados`; $('mapSummary').textContent=mapBy(state.mapId).title; $('avatarSummary').textContent=`${avatarBy(state.playerAvatar).emoji} vs ${avatarBy(state.machineAvatar).emoji}`;}
+function openModal(title,html){$('modalTitle').textContent=title;$('modalBody').innerHTML=html;$('modal').classList.add('show')}
+function closeModal(){$('modal').classList.remove('show')}
+
+function openTopicsModal(){const topicCards=TOPICS.map(t=>`<div class="topic-card" style="--topic:${t.color}"><input type="checkbox" id="tm_${t.id}" ${state.selectedTopics.includes(t.id)?'checked':''}><label for="tm_${t.id}"><span class="icon">${t.short}</span><span><b>${t.name}</b><br><small>${t.desc}</small></span></label></div>`).join('');openModal('Elegir temas',`<div class="topic-tools"><button class="btn ghost small" data-set="all">Todo el corte</button><button class="btn ghost small" data-set="fund">Fundamentos</button><button class="btn ghost small" data-set="tfc">TFC y sustitución</button><button class="btn ghost small" data-set="apps">Aplicaciones</button><button id="saveTopicsBtn" class="btn small" style="margin-left:auto">Guardar selección</button></div><div class="topics-grid">${topicCards}</div>`);document.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>setTopicPreset(b.dataset.set));$('saveTopicsBtn').onclick=saveTopicsSelection}
+function setTopicPreset(name){let ids=[];if(name==='all')ids=TOPICS.map(t=>t.id);if(name==='fund')ids=['sigma','area_curva','integral_def','antideriv'];if(name==='tfc')ids=['integral_def','antideriv','tfc','sustitucion'];if(name==='apps')ids=['area_curva','integral_def','tfc','sustitucion','area_entre'];TOPICS.forEach(t=>{const el=$('tm_'+t.id); if(el) el.checked=ids.includes(t.id)})}
+function saveTopicsSelection(){const ids=TOPICS.filter(t=>$('tm_'+t.id).checked).map(t=>t.id); if(!ids.length){alert('Debes dejar al menos un tema activo.'); return;} state.selectedTopics=ids; updateSetupSummary(); closeModal(); if($('gameScreen').classList.contains('active')) resetCampaignPreservingSelections();}
+function openMapModal(){if($('gameScreen').classList.contains('active')){showToast('El mapa solo puede elegirse antes de iniciar la campaña.','bad'); return;}const previousMap=state.mapId; const cards=MAPS.map(m=>`<label class="map-card ${state.mapId===m.id?'selected':''}" data-id="${m.id}"><input type="radio" name="mapSel" ${state.mapId===m.id?'checked':''}><img src="${m.file}" alt="${m.title}"><div class="cap">${m.title}</div></label>`).join('');openModal('Elegir mapa',`<div class="map-grid">${cards}</div><div style="display:flex;justify-content:flex-end;margin-top:14px"><button id="saveMapBtn" class="btn">Usar este mapa</button></div>`);document.querySelectorAll('.map-card').forEach(c=>c.onclick=()=>{document.querySelectorAll('.map-card').forEach(x=>x.classList.remove('selected'));c.classList.add('selected');state.mapId=c.dataset.id});$('saveMapBtn').onclick=()=>{updateSetupSummary();closeModal(); if($('gameScreen').classList.contains('active')){applyMapGraph(state.territories); renderBoard(); updateHud();}}}
+function openAvatarModal(){const makeColumn=(targetId,targetLabel)=>`<div class="avatar-col"><h4>${targetLabel}</h4><div class="avatar-options">${AVATARS.map(a=>`<div class="avatar-option ${state[targetId]===a.id?'selected':''}" data-target="${targetId}" data-id="${a.id}"><div class="emoji">${a.emoji}</div><span class="name">${a.name}</span></div>`).join('')}</div></div>`;openModal('Elegir avatares',`<div class="avatar-grid">${makeColumn('playerAvatar','Avatar del jugador')}${makeColumn('machineAvatar','Avatar de la máquina')}</div><div style="display:flex;justify-content:flex-end;margin-top:14px"><button id="saveAvatarBtn" class="btn">Guardar avatares</button></div>`);document.querySelectorAll('.avatar-option').forEach(op=>op.onclick=()=>{const target=op.dataset.target; state[target]=op.dataset.id; document.querySelectorAll(`.avatar-option[data-target="${target}"]`).forEach(x=>x.classList.remove('selected')); op.classList.add('selected');});$('saveAvatarBtn').onclick=()=>{updateSetupSummary(); closeModal(); if($('gameScreen').classList.contains('active')) updateHud();}}
+
+function applyMapGraph(list){const layout=MAP_REGIONS[state.mapId]||MAP_REGIONS.m1;const byId=Object.fromEntries(layout.regions.map(r=>[r.id,r]));list.forEach(t=>{const r=byId[t.id];if(r){t.neighbors=[...r.neighbors];t.mapX=r.x;t.mapY=r.y;t.path=r.path;}});const byTerr=Object.fromEntries(list.map(t=>[t.id,t]));list.forEach(t=>{(t.neighbors||[]).forEach(n=>{const other=byTerr[n]; if(other && !(other.neighbors||[]).includes(t.id)) other.neighbors.push(t.id);});});return list;}
+function initTerritories(){const topics=(state.selectedTopics&&state.selectedTopics.length?state.selectedTopics:[...TOPICS.map(t=>t.id)]); state.territories=applyMapGraph(TERRITORIES.map((t,i)=>({...t,topic:topics[i%topics.length],owner:'neutral',recent:false}))); if(state.territories.length>=2){state.territories[0].owner='player';state.territories[state.territories.length-1].owner='machine';}}
+function resetCampaignPreservingSelections(){clearTimeout(state.machinePickTimer); clearTimeout(state.machineQuestionTimer); state.machinePickTimer=null; state.machineQuestionTimer=null; setMachineThinking(false); state.round=1;state.phase='player';state.selectedTerritory=null;state.current=null;state.currentPair=[];state.currentIndex=0;state.targetId=null;state.ended=false;state.conquests=0;state.penalties=0;state.securityIncidents=0;state.securityPenalty=0;state.securityEvents=[];state.securityDisqualified=false;state.securityPaused=false;state.securityLastAt=0;state.securityIgnoreUntil=Date.now()+1800;state.securityResumeAction=null;$('securityGate').classList.remove('show');state.ownAnswered=0;state.ownCorrect=0;state.auditAnswered=0;state.auditCorrect=0;state.records=[];state.topicStats={};state.reportDownloaded=false;state.currentHintUsed=false;state.selectedTopics.forEach(id=>state.topicStats[id]={ask:0,ok:0,audit:0,auditOk:0});initTerritories();renderBoard();updateHud();setStatus('Conquista un territorio adyacente —incluidas las islas por conexión marítima— respondiendo 2 preguntas seguidas.');$('territoryInfo').classList.remove('show');}
+function startGame(){const student=$('studentName').value.trim(); if(!student || !state.selectedTopics.length){$('setupWarn').classList.remove('hidden'); return;} $('setupWarn').classList.add('hidden'); state.student=student; state.difficulty=$('difficultySelect').value; showScreen('gameScreen'); resetCampaignPreservingSelections(); updateHud(); requestAnimationFrame(renderBoard); enterFullscreen();}
+
+function getOwned(owner){return state.territories.filter(t=>t.owner===owner)}
+function getAttackableTargets(owner){const res=[]; getOwned(owner).forEach(src=>src.neighbors.forEach(n=>{const tar=territoryBy(n); if(tar && tar.owner!==owner && !res.includes(tar)) res.push(tar)})); return res;}
+function chooseMachineTarget(options){if(!options||!options.length) return null; const nasTarget=options.find(t=>t.symbol==='NAS'); const machineOwnsNAS=state.territories.some(t=>t.owner==='machine'&&t.symbol==='NAS'); if(nasTarget && !machineOwnsNAS && countOwner('machine')===1){return nasTarget;} const playerTargets=options.filter(t=>t.owner==='player'); const pool=playerTargets.length?playerTargets:options; return pool.map(t=>{const neighbors=(t.neighbors||[]).map(id=>territoryBy(id)).filter(Boolean); const machineBorders=neighbors.filter(n=>n.owner==='machine').length; const playerBorders=neighbors.filter(n=>n.owner==='player').length; const neutralBorders=neighbors.filter(n=>n.owner==='neutral').length; const captureBonus=t.owner==='player'?320:70; const pressureBonus=playerBorders*20; const supportBonus=machineBorders*24; const expansionBonus=neutralBorders*5; const chokeBonus=(machineBorders>=2?26:0)+(playerBorders>=2?18:0); const nasBonus=t.symbol==='NAS'?260:0; const islandPenalty=OUTER_ISLAND_IDS.has(t.id)?-4:0; const recentPenalty=t.recent?-8:0; const score=captureBonus+pressureBonus+supportBonus+expansionBonus+chokeBonus+nasBonus+neighbors.length*3+islandPenalty+recentPenalty+Math.random()*5; return {target:t,score};}).sort((a,b)=>b.score-a.score)[0].target;}
+function setMachineThinking(on,title='La máquina está pensando…',text='Analizando fronteras, territorios del estudiante y rutas de expansión.'){state.machineThinking=!!on; const box=$('machineThinking'); if(!box)return; $('machineThinkingTitle').textContent=title; $('machineThinkingText').textContent=text; box.classList.toggle('show',!!on);}
+function renderBoard(){
+  const map=mapBy(state.mapId);if(!map)return;
+  const url=`url('${map.file}')`;
+  $('boardMap').style.backgroundImage=url;
+  $('boardBackdrop').style.backgroundImage=url;
+  renderRiskMap();
+}
+function riskClass(t,attackable){const contested=state.current&&state.targetId===t.id;return `${contested?'contested':t.owner}${attackable.has(t.id)&&!contested?' attackable':''}${state.selectedTerritory===t.id?' selected':''}${t.recent?' conquered':''}`;}
+function renderRiskMap(){
+  const host=$('riskMapHost');if(!host)return;
+  const layout=MAP_REGIONS[state.mapId]||MAP_REGIONS.m1;
+  const attackOwner=(state.phase==='machine'?'machine':'player');
+  const attackableList=getAttackableTargets(attackOwner);
+  const attackable=new Set(attackableList.map(t=>t.id));
+  const active=new Set(state.territories.map(t=>t.id));
+  const visibleRegions=layout.regions.filter(r=>active.has(r.id));
+  const byRegion=Object.fromEntries(visibleRegions.map(r=>[r.id,r]));
+  const selectedId=state.selectedTerritory;
+  const selectedTerr=selectedId?territoryBy(selectedId):null;
+  const islandLike=id=>OUTER_ISLAND_IDS.has(id);
+  const maritimeEdge=(a,b)=>islandLike(a)||islandLike(b);
+  const keyFor=(a,b)=>[a,b].sort().join('|');
+  const edgeMap=new Map();
+  visibleRegions.forEach(r=>{(r.neighbors||[]).forEach(n=>{if(!byRegion[n]) return; const key=keyFor(r.id,n); if(edgeMap.has(key)) return; edgeMap.set(key,{a:r.id,b:n});});});
+  const selectedNeighbors=new Set(selectedTerr?.neighbors||[]);
+  const actingOwned=new Set(getOwned(attackOwner).map(t=>t.id));
+  const edgeHTML=[...edgeMap.values()].map(e=>{
+    const a=byRegion[e.a], b=byRegion[e.b];
+    const maritime=maritimeEdge(e.a,e.b);
+    const activePath=selectedId&&(e.a===selectedId||e.b===selectedId||selectedNeighbors.has(e.a)&&selectedNeighbors.has(e.b));
+    const attackPath=(actingOwned.has(e.a)&&attackable.has(e.b))||(actingOwned.has(e.b)&&attackable.has(e.a));
+    const cls='graph-edge'+(maritime?' maritime':'')+(activePath?' selected':'')+(attackPath?' active':'');
+    return `<line class="${cls}" x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}"></line>`;
+  }).join('');
+  const edgeNodeIds=new Set(selectedId?[selectedId,...selectedNeighbors]:[]);
+  const nodeMarkers=visibleRegions.map(r=>`<circle class="graph-node${attackable.has(r.id)?' active':''}${edgeNodeIds.has(r.id)?' selected':''}" cx="${r.x.toFixed(1)}" cy="${r.y.toFixed(1)}" r="4.4"></circle>`).join('');
+  const regionHTML=visibleRegions.map(r=>{const t=territoryBy(r.id),topic=topicBy(t.topic),cls=riskClass(t,attackable);const machineAttack=attackOwner==='machine'&&attackable.has(t.id)?' machine-attackable':'';const islandGlow=(OUTER_ISLAND_IDS.has(t.id)&&(attackable.has(t.id)||(selectedTerr&&selectedTerr.owner===attackOwner&&selectedTerr.neighbors.includes(t.id))))?' island-glow':'';return `<path class="risk-region ${cls}${machineAttack}${islandGlow}" data-id="${t.id}" style="--topic:${topic.color}" d="${r.path}" tabindex="0" aria-label="${escapeHTML(t.name)}"></path>`}).join('');
+  const islandHTML=(layout.islands||[]).map(d=>`<path class="island-shape" d="${d}"></path>`).join('');
+  const lakeHTML=(layout.lakes||[]).map(d=>`<path class="inner-lake" d="${d}"></path>`).join('');
+  const riverHTML=(layout.rivers||[]).map(r=>`<g><path class="river-path ${r.thin?'thin':''}" d="${r.path}"></path><path class="river-path core" d="${r.path}"></path></g>`).join('');
+  const tokenHTML=visibleRegions.map(r=>{
+    const t=territoryBy(r.id),contested=state.current&&state.targetId===t.id,cls=contested?'contested':t.owner;
+    const attackCls=(attackOwner==='player'&&attackable.has(t.id)&&!contested)?' attackable':'';
+    const machineAttack=(attackOwner==='machine'&&attackable.has(t.id)&&!contested)?' machine-attackable':'';
+    const islandGlow=(OUTER_ISLAND_IDS.has(t.id)&&(attackable.has(t.id)||(selectedTerr&&selectedTerr.owner===attackOwner&&selectedTerr.neighbors.includes(t.id))))?' island-glow':'';
+    return `<g class="risk-token ${cls}${attackCls}${machineAttack}${islandGlow}" data-id="${t.id}" transform="translate(${r.x.toFixed(1)},${r.y.toFixed(1)})" tabindex="0" role="button" aria-label="${escapeHTML(t.name)}: ${t.owner==='player'?'estudiante':t.owner==='machine'?'máquina':'neutral'}"><circle class="badge" r="15.8"></circle><text y="-0.5">${escapeHTML(t.symbol)}</text><circle class="status-point" cy="27" r="5.4"></circle></g>`;
+  }).join('');
+  const vbW=1420,vbH=820,pad=10;
+  const hostW=Math.max(320,host.clientWidth||1200),hostH=Math.max(240,host.clientHeight||720);
+  const scale=Math.max(.1,Math.min((hostW-pad*2)/vbW,(hostH-pad*2)/vbH)*1.01);
+  const svgW=Math.floor(vbW*scale),svgH=Math.floor(vbH*scale);
+  host.innerHTML=`<svg class="risk-svg" width="${svgW}" height="${svgH}" style="width:${svgW}px;height:${svgH}px" viewBox="-60 0 1420 820" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Mapa territorial interactivo con seis islas exteriores grandes y adyacencia visible"><defs><linearGradient id="oceanGradient" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fd4f3"/><stop offset="1" stop-color="#1d6f94"/></linearGradient><filter id="softGlow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect x="-60" width="1420" height="820" rx="34" fill="url(#oceanGradient)" opacity=".96"/><path class="risk-land-shadow" d="${layout.outline}"></path><g class="adjacency-layer">${edgeHTML}${nodeMarkers}</g>${regionHTML}<path class="risk-outline" d="${layout.outline}"></path>${lakeHTML}${riverHTML}${islandHTML}${tokenHTML}</svg>`;
+  host.querySelectorAll('.risk-region,.risk-token').forEach(el=>{
+    const id=el.dataset.id;
+    el.addEventListener('click',e=>{e.stopPropagation();onTerritoryClick(id)});
+    el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();onTerritoryClick(id)}});
+    el.addEventListener('pointermove',e=>showRiskTooltip(e,id));
+    el.addEventListener('pointerleave',hideRiskTooltip);
+  });
+  updateTerritoryInfo();
+}
+function showRiskTooltip(e,id){const t=territoryBy(id),tip=$('riskTooltip');if(!t||!tip)return;const topic=topicBy(t.topic);const neighbors=(t.neighbors||[]).map(n=>territoryBy(n)?.symbol).filter(Boolean);const maritime=OUTER_ISLAND_IDS.has(t.id)?'Isla exterior · conexión marítima':'Territorio continental';tip.innerHTML=`<b>${escapeHTML(t.symbol)} · ${escapeHTML(t.name)}</b><span>${t.owner==='player'?'Estudiante':t.owner==='machine'?'Máquina':'Neutral'} · ${escapeHTML(topic.name)}</span><span>${maritime}</span><span>Adyacentes: ${neighbors.join(', ')||'—'}</span>`;const b=$('board').getBoundingClientRect();tip.style.left=Math.min(e.clientX-b.left+14,b.width-300)+'px';tip.style.top=Math.max(70,e.clientY-b.top-8)+'px';tip.classList.add('show');}
+function hideRiskTooltip(){const tip=$('riskTooltip');if(tip)tip.classList.remove('show');}
+function nodeLabel(t){return t.shortLabel||t.name}
+function updateTerritoryInfo(){const box=$('territoryInfo'); if(!box) return; const t=state.selectedTerritory?territoryBy(state.selectedTerritory):null; if(!t){box.className='territory-info'; box.innerHTML=''; return;} const topic=topicBy(t.topic); const neighbors=(t.neighbors||[]).map(id=>territoryBy(id)).filter(Boolean); const ownerLabel=t.owner==='player'?'Estudiante':t.owner==='machine'?'Máquina':'Neutral'; const islandText=OUTER_ISLAND_IDS.has(t.id)?'Isla exterior con conexión marítima':'Territorio continental'; box.innerHTML=`<h4>${escapeHTML(t.symbol)} · ${escapeHTML(t.name)}</h4><div class='meta'><b>${ownerLabel}</b> · ${escapeHTML(topic.name)}<br>${islandText}</div><ul>${neighbors.map(n=>`<li>${escapeHTML(n.symbol)} · ${escapeHTML(n.name)}</li>`).join('')}</ul>`; box.className='territory-info show';}
+function updateHud(){const p=avatarBy(state.playerAvatar),m=avatarBy(state.machineAvatar); $('playerChip').innerHTML=`<span class="emoji">${p.emoji}</span>${escapeHTML(state.student||'Jugador')} · ${countOwner('player')}`; $('machineChip').innerHTML=`<span class="emoji">${m.emoji}</span>Máquina · ${countOwner('machine')}`; $('turnChip').textContent=state.phase==='machine'?'Turno máquina':'Tu turno'; $('scoreChip').textContent=`Nota ${calculateGrade().toFixed(2)} / 5.0`; const sec=$('securityChip'); if(sec){sec.textContent=state.securityDisqualified?'Integridad 5 · INTENTO ANULADO':`Integridad ${state.securityIncidents}/5 · −${state.securityPenalty.toFixed(2)}`;sec.classList.toggle('warn',!state.securityDisqualified&&state.securityIncidents>0&&state.securityPenalty===0);sec.classList.toggle('danger',state.securityDisqualified||state.securityPenalty>0);} const tChip=$('territoryChip'); if(tChip) tChip.textContent=`Territorios ${countOwner('player')} - ${countOwner('machine')}`; $('statusPill').textContent=`Ronda ${state.round} · Dominio total`; const mPill=$('mapNamePill'); if(mPill) mPill.textContent=`Mapa · ${mapBy(state.mapId).title}`; $('missionText').textContent=state.statusText||'Conquista un territorio adyacente respondiendo 2 preguntas seguidas.'; $('passTurnBtn').disabled=state.phase!=='player' || state.ended; renderBoard();}
+function onTerritoryClick(id){const t=territoryBy(id); if(state.phase==='machine'){if(state.targetId){const locked=territoryBy(state.targetId); state.selectedTerritory=state.targetId; renderBoard(); if(id!==state.targetId) showToast(`La máquina ya eligió ${locked?locked.name:'su objetivo'} para atacar.`, 'ok');}else{showToast('La máquina está analizando el mapa y elegirá sola.', 'ok');} return;} state.selectedTerritory=id; renderBoard(); if(state.phase!=='player'||state.ended){return;} if(!t || t.owner==='player'){showToast('Selecciona un territorio enemigo o neutral.', 'bad'); return;} const attackable=getAttackableTargets('player').map(x=>x.id); if(!attackable.includes(id)){showToast('Ese territorio no es adyacente a uno tuyo.', 'bad'); return;} startPlayerConquest(id)}
+function pickQuestion(topicId,exclude=[]){const pool=QUESTIONS.filter(q=>q.topic===topicId); const filtered=pool.filter(q=>!exclude.includes(q.prompt)); return shuffle(filtered.length?filtered:pool)[0]}
+const TIKZ_GRAPHICS={
+  S05:{file:'assets/tikz/svg/S05.svg',title:"Suma de Riemann de x² con extremos derechos",parameters:"f(x)=x² · intervalo [0,2] · extremos derechos · esquema visual n=6"},
+  A01:{file:'assets/tikz/svg/A01.svg',title:"Integral de una función no negativa",parameters:"f(x)≥0 en [a,b] · región bajo la curva y sobre el eje x"},
+  A02:{file:'assets/tikz/svg/A02.svg',title:"Función constante f(x)=3",parameters:"f(x)=3 · intervalo [1,5] · rectángulo de base 4 y altura 3"},
+  A03:{file:'assets/tikz/svg/A03.svg',title:"Función constante negativa f(x)=−2",parameters:"f(x)=−2 · intervalo [0,3] · región situada bajo el eje x"},
+  A04:{file:'assets/tikz/svg/A04.svg',title:"Riemann izquierda para f(x)=x",parameters:"f(x)=x · intervalo [0,4] · n=4 · extremos izquierdos"},
+  A05:{file:'assets/tikz/svg/A05.svg',title:"Riemann derecha para f(x)=x",parameters:"f(x)=x · intervalo [0,4] · n=4 · extremos derechos"},
+  A06:{file:'assets/tikz/svg/A06.svg',title:"Área geométrica con cambio de signo",parameters:"las regiones negativas se reflejan mediante ∫|f(x)|dx"},
+  A07:{file:'assets/tikz/svg/A07.svg',title:"Acumulación de una tasa de entrada",parameters:"r(t) en L/min · intervalo [0,10] min · área = volumen acumulado"},
+  A08:{file:'assets/tikz/svg/A08.svg',title:"Punto medio para f(x)=x²",parameters:"f(x)=x² · intervalo [0,2] · n=2 · puntos medios 0.5 y 1.5"},
+  A09:{file:'assets/tikz/svg/A09.svg',title:"Extremos izquierdos en una función creciente",parameters:"los rectángulos quedan bajo la curva · subestimación"},
+  A10:{file:'assets/tikz/svg/A10.svg',title:"Acumulación de una tasa de ventas",parameters:"v(t)>0 en [0,T] · área = ventas acumuladas"},
+  I05:{file:'assets/tikz/svg/I05.svg',title:"Aditividad de la integral",parameters:"[a,b]=[a,c]∪[c,b] · suma de las dos regiones"},
+  I06:{file:'assets/tikz/svg/I06.svg',title:"Integral de sin(x)",parameters:"f(x)=sin(x) · intervalo [0,π] · región positiva"},
+  I07:{file:'assets/tikz/svg/I07.svg',title:"Simetría impar de x³",parameters:"f(x)=x³ · intervalo simétrico [−2,2] · áreas opuestas"},
+  I08:{file:'assets/tikz/svg/I08.svg',title:"Simetría par de x²",parameters:"f(x)=x² · intervalo simétrico [−2,2] · dos regiones iguales"},
+  I09:{file:'assets/tikz/svg/I09.svg',title:"Valor promedio de una función",parameters:"curva en [a,b] · recta horizontal que representa el valor promedio"},
+  I10:{file:'assets/tikz/svg/I10.svg',title:"Acumulación del costo marginal",parameters:"C′(q)=4q+10 · intervalo de producción q∈[0,5]"},
+  C01:{file:'assets/tikz/svg/C01.svg',title:"Área entre y=2x y y=x²",parameters:"y=2x y y=x² · intervalo [0,2] · región entre ambas curvas"},
+  C02:{file:'assets/tikz/svg/C02.svg',title:"Área entre y=x+2 y y=x²",parameters:"y=x+2 y y=x² · intersecciones (−1,1) y (2,4)"},
+  C03:{file:'assets/tikz/svg/C03.svg',title:"Tiras verticales",parameters:"altura = y_superior−y_inferior · integración respecto a x"},
+  C04:{file:'assets/tikz/svg/C04.svg',title:"Puntos de intersección",parameters:"ejemplo exacto x²=x+2 · límites x=−1 y x=2"},
+  C05:{file:'assets/tikz/svg/C05.svg',title:"Cambio de orden de dos curvas",parameters:"ejemplo y=x y y=x³ · cambio en x=0 · integral por tramos"},
+  C06:{file:'assets/tikz/svg/C06.svg',title:"Área bajo y=4−x²",parameters:"y=4−x² · intervalo [−2,2] · ceros en x=±2"},
+  C07:{file:'assets/tikz/svg/C07.svg',title:"Área entre demanda y oferta",parameters:"D(q)=10−q · S(q)=2+q · intervalo q∈[0,4]"},
+  C08:{file:'assets/tikz/svg/C08.svg',title:"Área entre y=x y y=x³",parameters:"y=x y y=x³ · intervalo [−1,1] · cambio de orden en x=0"},
+  C09:{file:'assets/tikz/svg/C09.svg',title:"Tiras horizontales",parameters:"longitud = x_derecha−x_izquierda · integración respecto a y"},
+  C10:{file:'assets/tikz/svg/C10.svg',title:"Área entre y=|x| y y=x²",parameters:"y=|x| y y=x² · intervalo simétrico [−1,1]"},
+};
+
+function graphicSVG(question){
+  const spec=TIKZ_GRAPHICS[question?.id];
+  if(!spec) return '';
+  const alt=`${spec.title}. ${spec.parameters}`;
+  return `<figure class="tikz-card" data-question-id="${escapeHTML(question.id)}">
+    <div class="tikz-badge">TikZ / PGFPlots</div>
+    <img src="${spec.file}" alt="${escapeHTML(alt)}" loading="eager" decoding="async">
+    <figcaption><b>${escapeHTML(spec.title)}</b><span>${escapeHTML(spec.parameters)}</span></figcaption>
+  </figure>`;
+}
+
+function stripDisplayStyle(formula=''){
+  return String(formula||'').replace(/^\s*\\displaystyle\s*/,'').trim();
+}
+function shouldPromoteMath(formula='',context='prompt'){
+  const f=String(formula||'');
+  if(/^\s*\\displaystyle\b/.test(f)) return true;
+  if(context==='choice') return false;
+  return f.length>34 || /\\(?:int|sum|prod|lim|frac|sqrt|begin|left|overbrace|underbrace)\b/.test(f);
+}
+function renderMathAwareText(raw='',opts={}){
+  const context=opts.context||'text';
+  const promote=!!opts.promote;
+  const parts=String(raw||'').split(/(\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\))/g);
+  let out='';
+  for(let i=0;i<parts.length;i++){
+    const part=parts[i];
+    if(!part)continue;
+    const isDisplay=part.startsWith('\\[');
+    const isInline=part.startsWith('\\(');
+    if(!isDisplay&&!isInline){out+=escapeHTML(part).replace(/\n/g,'<br>');continue;}
+    let formula=part.slice(2,-2).trim();
+    const display=isDisplay||(promote&&shouldPromoteMath(formula,context));
+    formula=stripDisplayStyle(formula);
+    if(display){
+      let punctuation='';
+      if(i+1<parts.length && !/^(\\\[|\\\()/.test(parts[i+1]||'')){
+        const m=String(parts[i+1]||'').match(/^\s*([,.;:?!])\s*/);
+        if(m){punctuation=m[1];parts[i+1]=String(parts[i+1]).slice(m[0].length);}
+      }
+      out+=`<span class="math-display-shell${context==='explanation'?' math-display-compact':''}">\\[${escapeHTML(formula+punctuation)}\\]</span>`;
+    }else{
+      out+=`\\(${escapeHTML(formula)}\\)`;
+    }
+  }
+  return out;
+}
+function escapeNonMathText(raw=''){
+  return renderMathAwareText(raw,{context:'text',promote:false});
+}
+function renderMathHTML(raw=''){
+  return `<div class="math-rich-text">${renderMathAwareText(raw,{context:'prompt',promote:true})}</div>`;
+}
+function renderChoiceHTML(raw=''){
+  const clean=String(raw||'').trim();
+  const hasMath=/\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\]/.test(clean);
+  return hasMath?`<span class="choice-mx">${renderMathAwareText(clean,{context:'choice',promote:false})}</span>`:escapeHTML(clean);
+}
+function renderExplanatoryHTML(raw=''){
+  let html=String(raw||'');
+  html=html.replace(/<br\s*\\?\/?>/gi,'@@BR@@').replace(/<b>/gi,'@@B1@@').replace(/<\/b>/gi,'@@B2@@');
+  html=renderMathAwareText(html,{context:'explanation',promote:true});
+  return html.replace(/@@B1@@/g,'<b>').replace(/@@B2@@/g,'</b>').replace(/@@BR@@/g,'<br>');
+}
+function typesetMathNodes(nodes){
+  const els=(Array.isArray(nodes)?nodes:[nodes]).filter(Boolean);
+  if(!els.length) return Promise.resolve();
+  const run=()=>{
+    if(!(window.MathJax&&MathJax.typesetPromise)) return Promise.resolve();
+    try{MathJax.typesetClear(els);}catch(e){}
+    els.forEach(el=>el.classList.add('math-rendering'));
+    return MathJax.typesetPromise(els).catch(err=>{
+      console.error('MathJax:',err);
+    }).finally(()=>els.forEach(el=>el.classList.remove('math-rendering')));
+  };
+  if(window.MathJax&&MathJax.startup&&MathJax.startup.promise){
+    return MathJax.startup.promise.then(run);
+  }
+  return run();
+}
+function adaptQuestionWindow(){const win=document.querySelector('#questionOverlay .q-window'); if(!win) return; win.classList.remove('compact'); const shouldCompact = window.innerWidth<1180 || window.innerHeight<860; if(shouldCompact) win.classList.add('compact'); requestAnimationFrame(()=>{ if(win.scrollHeight > window.innerHeight*0.94){ win.classList.add('compact'); } if(win.scrollHeight > window.innerHeight*0.97){ win.style.maxHeight='94dvh'; } else { win.style.maxHeight='96dvh'; } }); }
+
+function showQuestionUI(mode,q,territory,labelText,claimText=''){
+  state.currentHintUsed=false;
+  $('qTitle').textContent=labelText;
+  $('qCounter').textContent=`${state.currentIndex+1} / 2`;
+  $('qTopicTag').textContent=topicBy(q.topic).name;
+  $('qModeTag').textContent=mode==='player'?'Pregunta del jugador':'Auditoría';
+  $('qTerritoryTag').textContent=territory.name;
+  $('qPrompt').innerHTML=renderMathHTML(q.prompt);
+  const claim=$('qClaim');
+  const opt=$('qOptions'); opt.innerHTML=''; opt.className='options'; const letters=['A','B','C','D','E','F'];
+  if(mode==='machine'){
+    const answerInfo=state.current&&state.current.answers?state.current.answers[state.currentIndex]:null;
+    const selected=answerInfo?answerInfo.machineChoice:-1;
+    const selectedChoice=selected>=0?String(q.choices[selected]||''):'';
+    claim.classList.remove('hidden');
+    claim.innerHTML=`<span class="machine-response-label">Respuesta seleccionada por la máquina</span><span class="machine-response-value"><b>${letters[selected]||'?'}</b><span>${renderChoiceHTML(selectedChoice)}</span></span>`;
+  } else if(claimText){
+    claim.classList.remove('hidden'); claim.innerHTML=renderMathHTML(claimText);
+  } else {
+    claim.classList.add('hidden'); claim.innerHTML='';
+  }
+  $('qFeedback').className='feedback'; $('qFeedback').innerHTML='';
+  $('qHint').className='hint-box'; $('qHint').innerHTML=renderExplanatoryHTML(`<b>Pista.</b> ${q.hint}`);
+  $('qContinueBtn').style.display='none';
+  const qGrid=document.querySelector('#questionOverlay .q-grid');
+  const gSpec=q.graphic?TIKZ_GRAPHICS[q.id]:null;
+  if(gSpec){
+    qGrid.classList.remove('no-graphic');
+    $('qGraphic').style.display='grid';
+    $('qGraphic').innerHTML=graphicSVG(q);
+  }else{
+    qGrid.classList.add('no-graphic');
+    $('qGraphic').style.display='none';
+    $('qGraphic').innerHTML='';
+  }
+  if(mode==='player'){
+    q.choices.forEach((c,i)=>{const btn=document.createElement('button'); btn.className='option'; btn.innerHTML=`<b>${letters[i]}</b><span class="choice-wrap">${renderChoiceHTML(c)}</span>`; btn.onclick=()=>answerPlayer(i); opt.appendChild(btn);});
+  } else {
+    opt.className='options machine-audit';
+    const answerInfo=state.current.answers[state.currentIndex];
+    const selected=answerInfo.machineChoice;
+    const choices=document.createElement('div'); choices.className='machine-choice-grid';
+    q.choices.forEach((c,i)=>{const card=document.createElement('div'); card.className=`machine-choice-card${i===selected?' selected-by-machine':''}`; card.innerHTML=`<span class="letter">${letters[i]}</span><span class="choice-wrap">${renderChoiceHTML(c)}</span>${i===selected?'<span class="machine-mark">Elegida</span>':''}`; choices.appendChild(card);});
+    const title=document.createElement('div'); title.className='audit-decision-title'; title.textContent='Después de revisar la pregunta y la respuesta elegida, decide:';
+    const decisions=document.createElement('div'); decisions.className='audit-decision-grid';
+    const correctBtn=document.createElement('button'); correctBtn.className='option audit-option acierta'; correctBtn.innerHTML='<b>✓</b><span>La máquina acierta</span>'; correctBtn.onclick=()=>judgeMachine('correcta');
+    const wrongBtn=document.createElement('button'); wrongBtn.className='option audit-option falla'; wrongBtn.innerHTML='<b>✕</b><span>La máquina se equivoca</span>'; wrongBtn.onclick=()=>judgeMachine('incorrecta');
+    decisions.append(correctBtn,wrongBtn); opt.append(choices,title,decisions);
+  }
+  $('questionOverlay').classList.add('show');
+  typesetMathNodes([$('qPrompt'),$('qClaim'),$('qOptions'),$('qHint'),$('qGraphic')]);
+  adaptQuestionWindow();
+  setTimeout(adaptQuestionWindow,60);
+}
+
+function disableOptions(){document.querySelectorAll('#qOptions .option').forEach(b=>b.disabled=true)}
+
+function startPlayerConquest(targetId){const target=territoryBy(targetId); state.targetId=targetId; const q1=pickQuestion(target.topic); const q2=pickQuestion(target.topic,[q1.prompt]); state.currentPair=[q1,q2]; state.currentIndex=0; state.current={mode:'player'}; setStatus(`El territorio ${target.name} queda en disputa. Responde 2 preguntas seguidas para conquistarlo.`); updateHud(); openPlayerQuestion();}
+function openPlayerQuestion(){const q=state.currentPair[state.currentIndex], terr=territoryBy(state.targetId); showQuestionUI('player',q,terr,`Conquista de ${terr.name}`);}
+function answerPlayer(choice){
+  const q=state.currentPair[state.currentIndex], terr=territoryBy(state.targetId); const correct=choice===q.answer;
+  state.ownAnswered++; state.topicStats[q.topic].ask++;
+  if(correct){
+    state.ownCorrect++; state.topicStats[q.topic].ok++; $('qFeedback').className='feedback show ok';
+    $('qFeedback').innerHTML=renderExplanatoryHTML(`<b>Correcto.</b> ${q.explanation}`);
+    state.records.push({questionId:q.id,round:state.round,territory:terr.name,topicId:q.topic,topic:topicBy(q.topic).name,mode:'Jugador',question:q.prompt.replace(/<[^>]+>/g,''),choices:q.choices.slice(),response:q.choices[choice],correctAnswer:q.choices[q.answer],correct:true,effect:'Pregunta superada',explanation:q.explanation,hint:q.hint,hintUsed:!!state.currentHintUsed,graphic:!!TIKZ_GRAPHICS[q.id]});
+  } else {
+    state.penalties++; $('qFeedback').className='feedback show bad';
+    $('qFeedback').innerHTML=renderExplanatoryHTML(`<b>Incorrecto.</b> La respuesta correcta era ${q.choices[q.answer]}.<br>${q.explanation}`);
+    state.records.push({questionId:q.id,round:state.round,territory:terr.name,topicId:q.topic,topic:topicBy(q.topic).name,mode:'Jugador',question:q.prompt.replace(/<[^>]+>/g,''),choices:q.choices.slice(),response:q.choices[choice],correctAnswer:q.choices[q.answer],correct:false,effect:'Pierde el turno (-0.2)',explanation:q.explanation,hint:q.hint,hintUsed:!!state.currentHintUsed,graphic:!!TIKZ_GRAPHICS[q.id]});
+  }
+  disableOptions(); state.current.lastCorrect=correct; $('qContinueBtn').style.display='inline-flex'; typesetMathNodes($('qFeedback')); adaptQuestionWindow(); updateHud();
+}
+function startMachineTurn(){clearTimeout(state.machinePickTimer); clearTimeout(state.machineQuestionTimer); state.machinePickTimer=null; state.machineQuestionTimer=null; state.phase='machine'; state.selectedTerritory=null; state.targetId=null; state.current=null; const options=getAttackableTargets('machine'); if(!options.length){setMachineThinking(false); showToast('La máquina no tiene territorios adyacentes para atacar.', 'ok'); endRound(); return;} setStatus('La máquina analiza el mapa y decide su próximo objetivo.'); setMachineThinking(true); updateHud(); renderBoard(); state.machinePickTimer=setTimeout(()=>{state.machinePickTimer=null; if(state.ended||state.phase!=='machine') return; const target=chooseMachineTarget(options); if(!target){setMachineThinking(false); endRound(); return;} const q1=pickQuestion(target.topic); const q2=pickQuestion(target.topic,[q1.prompt]); state.selectedTerritory=target.id; state.targetId=target.id; state.currentPair=[q1,q2]; state.currentIndex=0; state.current={mode:'machine',answers:[],judgements:[]}; setMachineThinking(false); setStatus(`La máquina eligió estratégicamente ${target.name}. Audita sus 2 respuestas.`); updateHud(); renderBoard(); showToast(`Objetivo automático: ${target.name}.`, 'bad'); state.machineQuestionTimer=setTimeout(()=>{state.machineQuestionTimer=null; if(state.ended||state.phase!=='machine'||state.targetId!==target.id) return; openMachineQuestion();}, 450);}, 1100);}
+function openMachineQuestion(){const q=state.currentPair[state.currentIndex], terr=territoryBy(state.targetId); if(!q||!terr||!state.current){return;} setMachineThinking(false); const cfg=difficultyConfig(); const answerCorrect=Math.random()<cfg.machineCorrect; const wrongChoices=q.choices.map((_,i)=>i).filter(i=>i!==q.answer); const machineChoice=answerCorrect?q.answer:shuffle(wrongChoices)[0]; state.current.answers[state.currentIndex]={answerCorrect,machineChoice}; showQuestionUI('machine',q,terr,`Ataque de la máquina a ${terr.name}`);}
+function judgeMachine(decision){
+  const q=state.currentPair[state.currentIndex], info=state.current.answers[state.currentIndex];
+  const ok=(decision==='correcta'&&info.answerCorrect)||(decision==='incorrecta'&&!info.answerCorrect);
+  state.auditAnswered++; state.topicStats[q.topic].audit++;
+  if(ok){
+    state.auditCorrect++; state.topicStats[q.topic].auditOk++; $('qFeedback').className='feedback show ok';
+    $('qFeedback').innerHTML=renderExplanatoryHTML(`<b>Juicio correcto.</b> ${info.answerCorrect?'Confirmaste que la máquina sí acertó.':'Detectaste que la máquina estaba equivocada.'}<br>${q.explanation}`);
+  } else {
+    state.penalties++; $('qFeedback').className='feedback show bad';
+    $('qFeedback').innerHTML=renderExplanatoryHTML(`<b>Juicio incorrecto.</b> ${info.answerCorrect?'La máquina sí había respondido bien.':'La máquina estaba equivocada y no lo detectaste.'}<br>${q.explanation}`);
+  }
+  state.current.judgements.push(ok); state.records.push({questionId:q.id,round:state.round,territory:territoryBy(state.targetId).name,topicId:q.topic,topic:topicBy(q.topic).name,mode:'Auditoría',question:q.prompt.replace(/<[^>]+>/g,''),choices:q.choices.slice(),machineResponse:q.choices[info.machineChoice],response:decision==='correcta'?'La máquina acierta':'La máquina se equivoca',correctAnswer:info.answerCorrect?'Debía marcar que acierta':'Debía marcar que se equivoca',correct:ok,effect:ok?'Auditoría correcta':'Error de auditoría (-0.2)',explanation:q.explanation,hint:q.hint,hintUsed:!!state.currentHintUsed,graphic:!!TIKZ_GRAPHICS[q.id]});
+  disableOptions(); state.current.lastCorrect=ok; $('qContinueBtn').style.display='inline-flex'; typesetMathNodes($('qFeedback')); adaptQuestionWindow(); updateHud();
+}
+function continueQuestion(){if(!state.current)return; if(state.current.mode==='player')continuePlayerFlow(); else continueMachineFlow();}
+function continuePlayerFlow(){const wasCorrect=state.current.lastCorrect; const terr=territoryBy(state.targetId); if(wasCorrect && state.currentIndex===0){state.currentIndex=1; openPlayerQuestion(); return;} $('questionOverlay').classList.remove('show'); if(wasCorrect && state.currentIndex===1){terr.owner='player'; terr.recent=true; state.conquests++; showToast(`Conquistaste ${terr.name}.`, 'ok'); setStatus(`Territorio ${terr.name} conquistado. Elige el siguiente objetivo.`); updateHud(); state.current=null; state.targetId=null; if(checkEnd()) return; endRound();} else {showToast(`Fallaste el asalto sobre ${terr.name}.`, 'bad'); state.current=null; startMachineTurn();} updateHud();}
+function continueMachineFlow(){const terr=territoryBy(state.targetId); if(state.currentIndex===0){state.currentIndex=1; openMachineQuestion(); return;} $('questionOverlay').classList.remove('show'); const judge1=state.current.judgements[0], judge2=state.current.judgements[1]; const ans1=state.current.answers[0].answerCorrect, ans2=state.current.answers[1].answerCorrect; const machineWins=(!judge1||!judge2)||(ans1&&ans2&&judge1&&judge2); if(machineWins){terr.owner='machine'; terr.recent=true; showToast(`La máquina conquistó ${terr.name}.`, 'bad'); setStatus(`La máquina tomó ${terr.name}. Intenta recuperarte.`);} else {showToast(`Detuviste a la máquina en ${terr.name}.`, 'ok'); setStatus(`Defensa exitosa. Elige tu siguiente territorio objetivo.`);} state.current=null; state.targetId=null; if(checkEnd()) return; endRound(); updateHud();}
+function endRound(){if(state.phase==='player'){state.phase='machine';} else {state.phase='player'; state.round++;} if(state.phase==='player'){setStatus('Conquista un territorio adyacente —incluidas las islas por conexión marítima— respondiendo 2 preguntas seguidas.'); updateHud();} else {setStatus('La máquina prepara su ataque sobre un territorio rival.'); updateHud(); startMachineTurn();}}
+function passTurn(){if(state.phase!=='player'||state.ended) return; showToast('Pasaste tu turno.', 'bad'); state.phase='machine'; updateHud(); startMachineTurn();}
+function checkEnd(){const total=state.territories.length; if(countOwner('player')===total){finishGame('El estudiante dominó todo el mapa.'); return true;} if(countOwner('machine')===total){finishGame('La máquina dominó todo el mapa.'); return true;} return false;}
+
+
+function gameIsActive(){return $('gameScreen').classList.contains('active')&&!state.ended;}
+function securityEventLabel(type){return ({fullscreen:'Salida de pantalla completa',visibility:'Cambio de pestaña o minimización',focus:'Pérdida de foco de la ventana',contextmenu:'Intento de clic derecho',shortcut:'Atajo restringido',copy:'Intento de copiar o cortar',select:'Intento de seleccionar contenido protegido',close:'Intento de cerrar o recargar'})[type]||'Incidencia de integridad';}
+function compactSecuritySummary(){return {count:state.securityIncidents,penalty:Number(state.securityPenalty.toFixed(2)),disqualified:!!state.securityDisqualified,events:state.securityEvents.slice(-12).map(e=>({t:e.type,at:e.at,p:e.penalty,q:e.disqualified?1:0,d:e.detail.slice(0,70)}))};}
+function saveSecurityProgress(location='security'){const disqualified=state.securityDisqualified;SCORM.save(disqualified?0:calculateGrade(),disqualified?'failed':'incomplete',disqualified?'integrity-disqualified':location,{round:state.round,grade:Number((disqualified?0:calculateGrade()).toFixed(2)),conquests:state.conquests,errors:state.penalties,security:compactSecuritySummary()});}
+function pauseMachineForSecurity(){if(state.machineQuestionTimer){clearTimeout(state.machineQuestionTimer);state.machineQuestionTimer=null;state.securityResumeAction='machineQuestion';}else if(state.machinePickTimer){clearTimeout(state.machinePickTimer);state.machinePickTimer=null;setMachineThinking(false);state.securityResumeAction='machineTurn';}}
+function resumeMachineAfterSecurity(){const action=state.securityResumeAction;state.securityResumeAction=null;if(state.ended||state.phase!=='machine')return;if(action==='machineQuestion'){state.machineQuestionTimer=setTimeout(()=>{state.machineQuestionTimer=null;if(!state.ended&&state.phase==='machine')openMachineQuestion();},250);}else if(action==='machineTurn'){setTimeout(()=>{if(!state.ended&&state.phase==='machine')startMachineTurn();},250);}}
+function showSecurityGate(type,detail,penaltyAdded){state.securityPaused=true;pauseMachineForSecurity();$('securityGateTitle').textContent='Campaña pausada por integridad';$('securityGateCount').textContent=`Incidencia ${state.securityIncidents} de ${SECURITY_CONFIG.disqualifyAt} · Descuento total ${state.securityPenalty.toFixed(2)}`;$('securityGateText').textContent=securityEventLabel(type);$('securityGateDetail').innerHTML=`<strong>Registro:</strong> ${escapeHTML(detail||securityEventLabel(type))}<br><strong>Efecto:</strong> ${penaltyAdded>0?`−${penaltyAdded.toFixed(2)} puntos`:'advertencia sin descuento'}.`;$('securityGateBtn').textContent=document.fullscreenElement?'Continuar campaña':'Volver a pantalla completa';$('securityGate').classList.add('show');}
+function recordSecurityIncident(type,detail=''){
+  if(!gameIsActive()||state.securityPaused)return false;
+  const now=Date.now();
+  if(now<state.securityIgnoreUntil)return false;
+  if(now-state.securityLastAt<SECURITY_CONFIG.duplicateWindowMs)return false;
+  state.securityLastAt=now;
+  state.securityIncidents++;
+  const incidentDetail=detail||securityEventLabel(type);
+  if(state.securityIncidents>=SECURITY_CONFIG.disqualifyAt){
+    state.securityDisqualified=true;
+    state.securityEvents.push({type,detail:incidentDetail,at:new Date().toLocaleString('es-CO'),penalty:0,disqualified:true});
+    updateHud();
+    SCORM.save(0,'failed','integrity-disqualified',{round:state.round,grade:0,conquests:state.conquests,errors:state.penalties,player:countOwner('player'),machine:countOwner('machine'),security:compactSecuritySummary(),reason:'Fifth integrity incident'});
+    finishGame('El intento fue anulado automáticamente al registrarse la quinta incidencia de integridad.');
+    return true;
+  }
+  const before=state.securityPenalty;
+  if(state.securityIncidents>SECURITY_CONFIG.graceIncidents)state.securityPenalty=Math.min(SECURITY_CONFIG.maxPenalty,state.securityPenalty+SECURITY_CONFIG.penaltyPerIncident);
+  state.securityPenalty=Number(state.securityPenalty.toFixed(2));
+  const added=Number((state.securityPenalty-before).toFixed(2));
+  state.securityEvents.push({type,detail:incidentDetail,at:new Date().toLocaleString('es-CO'),penalty:added,disqualified:false});
+  showSecurityGate(type,incidentDetail,added);
+  updateHud();
+  saveSecurityProgress();
+  return true;
+}
+async function resumeProtectedGame(){state.securityIgnoreUntil=Date.now()+1800;if(!document.fullscreenElement){try{await document.documentElement.requestFullscreen();}catch(e){$('securityGateText').textContent='No fue posible activar la pantalla completa';$('securityGateDetail').textContent='Autoriza la pantalla completa en el navegador para reanudar la campaña.';return;}}state.securityPaused=false;$('securityGate').classList.remove('show');syncFullscreenGate();resumeMachineAfterSecurity();}
+function restrictedShortcut(e){const key=String(e.key||'').toLowerCase();return ['F12','F5','Escape'].includes(e.key)||(e.ctrlKey&&['c','x','s','p','u','a','w','r'].includes(key))||(e.ctrlKey&&e.shiftKey&&['i','j','c','k','t'].includes(key))||(e.metaKey&&['c','x','s','p','u','a','w','r'].includes(key))||(e.altKey&&['arrowleft','arrowright'].includes(key));}
+function installIntegrityControls(){document.addEventListener('contextmenu',e=>{if(!gameIsActive())return;e.preventDefault();recordSecurityIncident('contextmenu','Se intentó abrir el menú contextual dentro de la campaña.');},{capture:true});document.addEventListener('copy',e=>{if(!gameIsActive())return;e.preventDefault();recordSecurityIncident('copy','Se intentó copiar contenido de la actividad.');},{capture:true});document.addEventListener('cut',e=>{if(!gameIsActive())return;e.preventDefault();recordSecurityIncident('copy','Se intentó cortar contenido de la actividad.');},{capture:true});document.addEventListener('dragstart',e=>{if(gameIsActive())e.preventDefault();},{capture:true});document.addEventListener('selectstart',e=>{if(gameIsActive())e.preventDefault();},{capture:true});document.addEventListener('keydown',e=>{if(!gameIsActive())return;if(restrictedShortcut(e)){e.preventDefault();e.stopPropagation();recordSecurityIncident('shortcut',`Atajo restringido: ${[e.ctrlKey||e.metaKey?'Ctrl/⌘':'',e.shiftKey?'Shift':'',e.key].filter(Boolean).join('+')}.`);}},true);document.addEventListener('visibilitychange',()=>{if(document.hidden)recordSecurityIncident('visibility','La pestaña quedó oculta o la ventana fue minimizada.');});window.addEventListener('blur',()=>{setTimeout(()=>{if(gameIsActive()&&!document.hidden&&!document.hasFocus())recordSecurityIncident('focus','La ventana del juego perdió el foco.');},SECURITY_CONFIG.blurDelayMs);});document.addEventListener('fullscreenchange',()=>{if(gameIsActive()&&!document.fullscreenElement)recordSecurityIncident('fullscreen','Se abandonó la pantalla completa mediante Escape o un control del navegador.');syncFullscreenGate();});}
+
+const REPORT_TOPIC_GUIDE={
+  sigma:{formula:'\\[\\sum_{i=1}^{n}a_i\\]',result:'La notación sigma representa la suma ordenada de términos definidos por un índice.',method:'Identifica el índice inicial, el índice final y desarrolla algunos términos antes de aplicar propiedades.',error:'Cambiar los límites sin transformar también el término general.'},
+  area_curva:{formula:'\\[A=\\int_a^b f(x)\\,dx\\quad (f(x)\\ge 0)\\]',result:'Cuando la función es no negativa, la integral definida coincide con el área bajo la curva.',method:'Determina el intervalo, verifica el signo de la función y plantea la integral con límites correctos.',error:'Confundir área geométrica con integral firmada cuando la gráfica está bajo el eje.'},
+  integral_def:{formula:'\\[\\int_a^b f(x)\\,dx=F(b)-F(a),\\qquad F\' = f\\]',result:'La integral definida acumula cambio y se evalúa mediante una antiderivada.',method:'Encuentra una primitiva, evalúa primero en el límite superior y resta el valor del límite inferior.',error:'Olvidar los límites o invertir el orden F(b)-F(a).'},
+  antideriv:{formula:'\\[\\int x^n\\,dx=\\frac{x^{n+1}}{n+1}+C,\\qquad n\\ne -1\\]',result:'Una antiderivada es una función cuya derivada recupera el integrando.',method:'Reconoce la familia de funciones, aplica la regla correspondiente y agrega la constante de integración.',error:'Omitir la constante C en una integral indefinida.'},
+  tfc:{formula:'\\[\\frac{d}{dx}\\left(\\int_a^x f(t)\\,dt\\right)=f(x)\\]',result:'El Teorema Fundamental conecta acumulación e índice instantáneo de cambio.',method:'Identifica si el límite variable es x o una función de x; en este último caso aplica además la regla de la cadena.',error:'Sustituir el límite variable sin multiplicar por su derivada.'},
+  sustitucion:{formula:'\\[u=g(x),\\quad du=g\'(x)\\,dx\\]',result:'El cambio de variable transforma una integral compuesta en una integral más simple.',method:'Elige u como la expresión interna, calcula du y reescribe completamente el integrando y los límites.',error:'Mezclar simultáneamente las variables x y u en la misma integral.'},
+  area_entre:{formula:'\\[A=\\int_a^b\\bigl(f_{\\text{sup}}(x)-f_{\\text{inf}}(x)\\bigr)\\,dx\\]',result:'El área entre curvas se obtiene integrando distancia vertical o distancia horizontal.',method:'Encuentra las intersecciones, determina qué curva está arriba en cada tramo y divide la integral si cambia el orden.',error:'Restar las curvas en orden incorrecto o ignorar un punto donde se cruzan.'}
+};
+let reportAssetsCache=null;
+function reportPct(ok,total){return total?Math.round(100*ok/total):0}
+function reportInsight(grade){
+  if(state.securityDisqualified)return {cls:'critical',text:'Intento anulado por integridad: se alcanzó la quinta incidencia y la nota quedó fijada en 0.00.'};
+  if(grade>=4.5)return {cls:'positive',text:'Desempeño sobresaliente: demostraste dominio académico y una estrategia territorial muy sólida.'};
+  if(grade>=3.5)return {cls:'positive',text:'Buen desempeño: consolida los temas con menor precisión para convertir el dominio parcial en dominio total.'};
+  if(grade>=3)return {cls:'warning',text:'Campaña aprobada: conviene reforzar los procedimientos fallados y practicar la auditoría de respuestas.'};
+  return {cls:'critical',text:'Desempeño por fortalecer: reconstruye los procedimientos desde las fórmulas básicas antes de intentar una nueva campaña.'};
+}
+async function collectReportAssets(){
+  if(reportAssetsCache)return reportAssetsCache;
+  reportAssetsCache=(async()=>{
+    const assets={mathJaxSource:'',svgMap:{}};
+    try{const r=await fetch('mathjax/tex-svg-full.js');if(r.ok)assets.mathJaxSource=await r.text();}catch(e){console.warn('No fue posible incrustar MathJax en el informe.',e);}
+    const ids=[...new Set(state.records.filter(r=>r.graphic&&r.questionId&&TIKZ_GRAPHICS[r.questionId]).map(r=>r.questionId))];
+    await Promise.all(ids.map(async id=>{try{const r=await fetch(TIKZ_GRAPHICS[id].file);if(r.ok)assets.svgMap[id]=await r.text();}catch(e){console.warn('No fue posible incrustar la gráfica '+id,e);}}));
+    return assets;
+  })();
+  return reportAssetsCache;
+}
+function reportHTML(assets={}){
+  const date=new Date().toLocaleString('es-CO',{dateStyle:'long',timeStyle:'medium'});
+  const grade=calculateGrade();
+  const disqualified=state.securityDisqualified;
+  const playerPct=reportPct(state.ownCorrect,state.ownAnswered);
+  const auditPct=reportPct(state.auditCorrect,state.auditAnswered);
+  const totalCorrect=state.ownCorrect+state.auditCorrect;
+  const totalAnswered=state.ownAnswered+state.auditAnswered;
+  const totalPct=reportPct(totalCorrect,totalAnswered);
+  const insight=reportInsight(grade);
+  const securityRows=state.securityEvents.length?state.securityEvents.map((e,i)=>`<tr><td>${i+1}</td><td>${escapeHTML(e.at)}</td><td>${escapeHTML(securityEventLabel(e.type))}</td><td>${escapeHTML(e.detail)}</td><td>${e.disqualified?'<strong>Intento anulado · nota 0.00</strong>':e.penalty?`−${Number(e.penalty).toFixed(2)}`:'Advertencia'}</td></tr>`).join(''):'<tr><td colspan="5">No se registraron incidencias de integridad.</td></tr>';
+  const selectedNames=state.selectedTopics.map(id=>topicBy(id)?.name).filter(Boolean);
+  const topicData=state.selectedTopics.map(id=>{const t=topicBy(id),st=state.topicStats[id]||{ask:0,ok:0,audit:0,auditOk:0};const attempts=st.ask+st.audit,ok=st.ok+st.auditOk,pct=reportPct(ok,attempts);return {id,t,st,attempts,ok,pct};});
+  const topicRows=topicData.map(d=>`<tr><td>${escapeHTML(d.t.name)}</td><td>${d.st.ok}/${d.st.ask}</td><td>${d.st.auditOk}/${d.st.audit}</td><td>${d.ok}/${d.attempts}</td><td>${d.attempts?d.pct+'%':'Sin preguntas'}</td></tr>`).join('');
+  const topicBars=topicData.filter(d=>d.attempts).map(d=>`<div class="report-bar-row"><div class="report-bar-label"><b>${escapeHTML(d.t.name)}</b><span>${d.ok}/${d.attempts} · ${d.pct}%</span></div><div class="report-bar"><i style="width:${d.pct}%"></i></div></div>`).join('')||'<p class="report-muted">No se registraron preguntas antes de finalizar la campaña.</p>';
+  const weak=topicData.filter(d=>d.attempts&&d.pct<70).sort((a,b)=>a.pct-b.pct);
+  const improvement=weak.length?`<ul>${weak.map(d=>`<li><strong>${escapeHTML(d.t.name)}:</strong> obtuvo ${d.ok}/${d.attempts} (${d.pct}%). Revisa la fórmula temática, reconstruye cada procedimiento fallado y resuelve al menos dos ejercicios adicionales del mismo tipo.</li>`).join('')}</ul>`:'<div class="report-insight positive"><strong>Fortaleza:</strong> no se detectaron temas evaluados por debajo del 70%. Mantén la práctica y revisa las preguntas acertadas para consolidar el método.</div>';
+  const formulaCards=state.selectedTopics.map(id=>{const t=topicBy(id),g=REPORT_TOPIC_GUIDE[id];if(!t||!g)return '';return `<article class="formula-block"><h3>${escapeHTML(t.name)}</h3><div class="latex formula-latex">${g.formula}</div><ul><li><strong>Resultado central:</strong> ${escapeHTML(g.result)}</li><li><strong>Método recomendado:</strong> ${escapeHTML(g.method)}</li><li><strong>Error frecuente:</strong> ${escapeHTML(g.error)}</li></ul></article>`;}).join('');
+  const questionCards=state.records.map((r,i)=>{
+    const graphic=assets.svgMap&&r.questionId?assets.svgMap[r.questionId]||'':'';
+    const hintClass=r.hintUsed?'used':'unused';
+    const hintLabel=r.hintUsed?'Pista consultada durante la partida':'Pista no consultada durante la partida';
+    const machineBlock=r.machineResponse?`<div class="solution"><strong>Respuesta elegida por la máquina:</strong><div class="latex">${renderChoiceHTML(r.machineResponse)}</div></div>`:'';
+    return `<article class="question-card"><div class="qtop"><span>${i+1}</span><div><h3>${escapeHTML(r.topic)}</h3><p>${escapeHTML(r.mode)} · ${escapeHTML(r.territory)} · Ronda ${r.round}</p></div><b class="${r.correct?'ok':'bad'}">${r.correct?'Correcto':'Incorrecto'}</b></div><div class="latex question-prompt-report">${renderMathHTML(r.question)}</div>${graphic?`<figure class="question-graphic">${graphic}<figcaption>Gráfica TikZ/PGFPlots asociada a la pregunta ${escapeHTML(r.questionId||'')}</figcaption></figure>`:''}${machineBlock}<div class="answer-comparison twocol"><div class="solution"><h4>Respuesta registrada</h4><div class="latex">${renderChoiceHTML(r.response)}</div></div><div class="solution"><h4>Respuesta o juicio correcto</h4><div class="latex">${renderChoiceHTML(r.correctAnswer)}</div></div></div><div class="hint-report ${hintClass}"><strong>${hintLabel}.</strong> ${renderExplanatoryHTML(r.hint||'No había pista registrada.')}</div><div class="solution"><h4>Retroalimentación y procedimiento</h4><div class="latex">${renderExplanatoryHTML(r.explanation)}</div></div><div class="question-footer-grid"><span><strong>Efecto:</strong> ${escapeHTML(r.effect)}</span><span><strong>ID:</strong> ${escapeHTML(r.questionId||'—')}</span></div></article>`;
+  }).join('')||'<section class="adventure-section"><h2>Preguntas de la campaña</h2><p class="report-muted">La campaña terminó antes de registrar preguntas.</p></section>';
+  const mjSource=String(assets.mathJaxSource||'').replace(/<\/script/gi,'<\\/script');
+  const mathLoader=mjSource?`<script>${mjSource}<\/script>`:'<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg-full.js"><\/script>';
+  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>Informe final · ${escapeHTML(state.student||'Jugador')} · Conquista Integral</title><style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#eef4fc;color:#10243d;font-family:Georgia,"Times New Roman",serif;line-height:1.58}button{font:inherit}.standalone-report-shell{width:min(1080px,calc(100% - 28px));margin:22px auto 58px}.standalone-report-note{margin:0 0 14px;padding:11px 15px;border-radius:14px;background:#0c3b73;color:#fff;text-align:center;font:800 13px/1.4 Arial,sans-serif}.standalone-report-tools{position:sticky;top:8px;z-index:20;display:flex;justify-content:flex-end;gap:10px;margin:0 0 14px;padding:10px;border:1px solid #c9d9ee;border-radius:16px;background:rgba(247,251,255,.94);backdrop-filter:blur(8px);box-shadow:0 8px 24px rgba(8,35,74,.08)}.standalone-report-tools button{border:0;border-radius:12px;padding:9px 14px;background:#082d76;color:#fff;font-family:Arial,sans-serif;font-weight:800;cursor:pointer}.standalone-report-tools button.secondary{background:#e4edf9;color:#143a72}.adventure-report{width:100%;margin:0 auto;color:#10243d;font-family:Georgia,"Times New Roman",serif;line-height:1.58}.adventure-report *{box-sizing:border-box;max-width:100%}.adventure-hero,.adventure-section,.adventure-report .question-card{background:#fff;border:1px solid #dfe8f5;border-radius:22px;padding:24px;margin:20px 0;box-shadow:0 10px 28px rgba(8,35,74,.07)}.adventure-hero{background:linear-gradient(145deg,#06184c,#112f7a);color:#fff;text-align:center}.adventure-hero .hero-icon{font-size:58px;line-height:1.05}.adventure-hero h1{margin:8px 0;color:#ffd866;font-size:clamp(2rem,5vw,4rem);letter-spacing:-.025em}.adventure-hero p{margin:5px 0;color:#fff;font-weight:700}.adventure-report h2{margin:0 0 16px;color:#062f8a;border-bottom:3px solid #dfe8f5;padding-bottom:8px;font-size:clamp(1.45rem,3vw,2rem)}.adventure-report h3{color:#0a357d}.adventure-report h4{margin:0 0 8px;color:#0a357d}.adventure-report p{overflow-wrap:anywhere}.adventure-report .metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:12px 0 16px}.adventure-report .metric{background:#082d76;color:#fff;border-radius:16px;padding:16px;min-width:0}.adventure-report .metric b{display:block;font-size:1.7rem;color:#ffd866;overflow-wrap:anywhere}.adventure-report .metric span{display:block;font-family:Arial,sans-serif;font-size:.86rem;font-weight:800}.report-insight{margin-top:14px;padding:13px 15px;border-radius:14px;border-left:6px solid #50709c;background:#eef4fb}.report-insight.positive{border-color:#15945f;background:#e8f8f0}.report-insight.warning{border-color:#d49a12;background:#fff7da}.report-insight.critical{border-color:#c92c4c;background:#ffecef}.adventure-report table{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden}.adventure-report td,.adventure-report th{border-bottom:1px solid #e7edf5;padding:10px;text-align:left;vertical-align:top}.adventure-report th{background:#062f8a;color:#fff;font-family:Arial,sans-serif}.topic-progress-list{display:grid;gap:11px;margin-top:18px}.report-bar-row{display:grid;gap:6px}.report-bar-label{display:flex;justify-content:space-between;gap:12px;font-family:Arial,sans-serif}.report-bar-label span{color:#526984;font-weight:700}.report-bar{height:14px;border-radius:999px;background:#dce7f4;overflow:hidden}.report-bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#0d6fe8,#20ad71)}.report-muted{color:#667a94}.adventure-report .formula-grid,.adventure-report .twocol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.adventure-report .formula-block{background:#fbfdff;border:1px solid #dfe8f5;border-radius:16px;padding:14px;min-width:0;break-inside:avoid}.adventure-report .formula-block h3{margin:0 0 10px}.adventure-report .formula-block ul{margin:0;padding-left:20px}.adventure-report .formula-block li{margin:8px 0}.adventure-report .latex,.adventure-report .solution,.adventure-report .hint-report{background:#f7fbff;border:1px solid #dfe8f5;border-radius:14px;padding:13px;margin:10px 0;overflow-x:auto;color:#10243d}.adventure-report .hint-report{background:#fff8d5;border-color:#e5c760}.adventure-report .hint-report.used{border-left:6px solid #d5a625}.adventure-report .hint-report.unused{background:#f7f9fc;border-color:#ccd8e6;border-left:6px solid #879bb5}.adventure-report .solution{background:#f4f9ff;border-left:6px solid #1769d2}.adventure-report .question-card{overflow:visible;break-inside:auto}.adventure-report .qtop{display:flex;gap:12px;align-items:center;break-after:avoid}.adventure-report .qtop>span{width:42px;height:42px;min-width:42px;border-radius:50%;display:grid;place-items:center;background:#062f8a;color:#fff;font-family:Arial,sans-serif;font-weight:900}.adventure-report .qtop>div{min-width:0;flex:1}.adventure-report .qtop h3{margin:0;color:#062f8a}.adventure-report .qtop p{margin:2px 0 0;color:#5c6f8c}.adventure-report .qtop>b{margin-left:auto;padding:8px 13px;border-radius:999px;white-space:nowrap;font-family:Arial,sans-serif}.adventure-report .qtop .ok{background:#e4f8ee;color:#0b754f}.adventure-report .qtop .bad{background:#ffe7ed;color:#a80f32}.adventure-report .question-footer-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.adventure-report .question-footer-grid span{padding:10px 12px;background:#eef4ff;border-radius:12px}.question-prompt-report{max-height:none!important;overflow:visible!important;font-size:1.08rem}.question-graphic{margin:12px auto!important;width:100%;max-width:780px!important;border:2px solid #7eaee5!important;border-radius:18px;background:#fff;overflow:hidden;box-shadow:0 10px 24px rgba(31,83,148,.1)}.question-graphic svg{display:block;width:100%;height:auto;background:#fbfdff}.question-graphic figcaption{padding:8px 12px;background:#eff6ff;color:#174a88;text-align:center;font:800 .8rem/1.35 Arial,sans-serif}.adventure-report mjx-container{font-size:116%!important;max-width:100%;overflow-x:auto;overflow-y:hidden}.adventure-report .latex mjx-container{font-size:120%!important}mjx-container[jax="SVG"]>svg{overflow:visible;max-width:100%;height:auto}mjx-container[display="true"]{display:block;text-align:center;margin:.7em 0}.adventure-footer{text-align:right;color:#667;margin:20px 4px}@media(max-width:780px){.standalone-report-shell{width:calc(100% - 16px);margin-top:8px}.standalone-report-tools{position:static;display:grid;grid-template-columns:1fr 1fr}.adventure-report .metrics,.adventure-report .twocol,.adventure-report .formula-grid,.adventure-report .question-footer-grid{grid-template-columns:1fr}.adventure-hero,.adventure-section,.adventure-report .question-card{padding:16px}.adventure-report .qtop{align-items:flex-start;flex-wrap:wrap}.adventure-report .qtop>b{margin-left:54px}}@media print{@page{size:auto;margin:13mm}body{background:#fff}.standalone-report-shell{width:100%;margin:0}.standalone-report-note,.standalone-report-tools{display:none!important}.adventure-hero,.adventure-section,.adventure-report .question-card{box-shadow:none!important}.adventure-hero{print-color-adjust:exact;-webkit-print-color-adjust:exact}.adventure-report h2,.adventure-report .qtop{break-after:avoid}.adventure-report .formula-block,.question-graphic{break-inside:avoid}}
+/* MathJax SVG de alta calidad en el informe */
+.adventure-report .math-rich-text{display:block;width:100%}.adventure-report .math-display-shell{display:block;width:100%;margin:.65rem 0;padding:.72rem 1rem;border:1px solid #bfd4ef;border-left:6px solid #1769d2;border-radius:14px;background:linear-gradient(180deg,#fbfdff,#edf5ff);overflow-x:auto;overflow-y:hidden;text-align:center}.adventure-report .math-display-shell.math-display-compact{padding:.55rem .78rem;border-left-width:4px}.adventure-report mjx-container{color:#061f43!important;max-width:100%;text-rendering:geometricPrecision;-webkit-font-smoothing:antialiased}.adventure-report mjx-container:not([display="true"]){display:inline-block!important;margin:0 .08em!important;vertical-align:-.13em}.adventure-report mjx-container[jax="SVG"]>svg{display:inline-block;max-width:100%;height:auto;overflow:visible;shape-rendering:geometricPrecision;text-rendering:geometricPrecision}.adventure-report mjx-container[display="true"]{display:block!important;width:100%;margin:.25rem 0!important;text-align:center!important;overflow-x:auto;overflow-y:hidden}.adventure-report mjx-container[display="true"]>svg{display:block;margin:0 auto;min-height:1.55em}.adventure-report .formula-latex mjx-container{font-size:132%!important}.adventure-report .question-prompt-report mjx-container{font-size:122%!important}.adventure-report .question-prompt-report .math-display-shell mjx-container{font-size:136%!important}.adventure-report .solution mjx-container,.adventure-report .hint-report mjx-container{font-size:116%!important}.adventure-report .choice-mx{display:flex;min-height:2rem;align-items:center;justify-content:center;text-align:center}.adventure-report .latex{line-height:1.72}.adventure-report .formula-block{border-top:4px solid #1769d2}.adventure-report .formula-latex{background:linear-gradient(180deg,#fbfdff,#edf5ff);border-color:#bfd4ef;border-left:5px solid #1769d2}@media(max-width:780px){.adventure-report .math-display-shell{padding:.58rem .66rem}.adventure-report .question-prompt-report .math-display-shell mjx-container{font-size:122%!important}}@media print{.adventure-report .math-display-shell{background:#fff;box-shadow:none;break-inside:avoid}.adventure-report mjx-container[jax="SVG"]>svg{shape-rendering:geometricPrecision}}
+</style><script>const __mjbs=String.fromCharCode(92);window.MathJax={tex:{inlineMath:[[__mjbs+'(',__mjbs+')']],displayMath:[[__mjbs+'[',__mjbs+']']],processEscapes:true,processEnvironments:true,packages:{'[+]':['ams']},macros:{dd:'{'+__mjbs+','+__mjbs+'mathrm{d}}',R:'{'+__mjbs+'mathbb{R}}',N:'{'+__mjbs+'mathbb{N}}',Z:'{'+__mjbs+'mathbb{Z}}',Q:'{'+__mjbs+'mathbb{Q}}',sen:__mjbs+'operatorname{sen}',arctg:__mjbs+'operatorname{arctg}'},tags:'none',maxBuffer:20480},svg:{fontCache:'local',scale:1.14,minScale:.78,mtextInheritFont:false,merrorInheritFont:true,displayAlign:'center',displayIndent:'0',internalSpeechTitles:false},options:{enableMenu:false,skipHtmlTags:['script','noscript','style','textarea','pre','code'],renderActions:{addMenu:[]}},startup:{typeset:false}};<\/script>${mathLoader}</head><body><main class="standalone-report-shell"><div class="standalone-report-note">Informe HTML autónomo generado por Conquista Integral · Compatible con impresión y guardado como PDF.</div><nav class="standalone-report-tools" aria-label="Acciones del informe"><button type="button" onclick="window.print()">Imprimir / Guardar PDF</button><button type="button" class="secondary" onclick="window.scrollTo({top:0,behavior:'smooth'})">Volver al inicio</button></nav><div class="adventure-report"><section class="adventure-hero"><div class="hero-icon">🏰∫</div><h1>Informe Conquista Integral</h1><p>Cálculo Integral · Campaña territorial</p><p>${escapeHTML(date)}</p></section><section class="adventure-section"><h2>Resumen</h2><div class="metrics"><div class="metric"><b>${grade.toFixed(2)}</b><span>Nota final / 5.0</span></div><div class="metric"><b>${state.ownCorrect}/${state.ownAnswered}</b><span>Aciertos del estudiante</span></div><div class="metric"><b>${state.auditCorrect}/${state.auditAnswered}</b><span>Vigilancia de la máquina</span></div><div class="metric"><b>${totalPct}%</b><span>Precisión académica total</span></div><div class="metric"><b>${state.securityIncidents}</b><span>Incidencias de integridad</span></div></div><p><strong>Estudiante:</strong> ${escapeHTML(state.student||'Jugador')} · <strong>Estado:</strong> ${disqualified?'Intento anulado por quinta incidencia':'Campaña finalizada'} · <strong>Errores académicos penalizados:</strong> ${state.penalties}</p><p><strong>Control de integridad:</strong> ${state.securityIncidents} incidencias · <strong>Descuento previo:</strong> ${state.securityPenalty.toFixed(2)} puntos · ${disqualified?'quinta incidencia alcanzada: intento anulado y nota fijada en 0.00.':'la quinta incidencia anula el intento y fija la nota en 0.00.'}</p><p><strong>Mapa:</strong> ${escapeHTML(mapBy(state.mapId).title)} · <strong>Dificultad:</strong> ${escapeHTML(state.difficulty)} · <strong>Rondas:</strong> ${state.round} · <strong>SCORM:</strong> ${SCORM.connected()?'Conectado a Brightspace':'Modo local'}</p><p><strong>Territorios finales:</strong> estudiante ${countOwner('player')} · máquina ${countOwner('machine')} · neutrales ${state.territories.length-countOwner('player')-countOwner('machine')} · <strong>Conquistas logradas:</strong> ${state.conquests}</p><p><strong>Temas seleccionados:</strong> ${escapeHTML(selectedNames.join(', '))}</p><div class="report-insight ${insight.cls}"><strong>Lectura rápida:</strong> ${escapeHTML(insight.text)}</div></section><section class="adventure-section"><h2>Integridad de la sesión</h2><p>El registro identifica salidas de pantalla completa, cambios de pestaña, pérdida de foco, clic derecho y atajos restringidos durante la campaña.</p><table><thead><tr><th>#</th><th>Fecha y hora</th><th>Tipo</th><th>Detalle</th><th>Efecto</th></tr></thead><tbody>${securityRows}</tbody></table><div class="report-insight ${disqualified?'critical':state.securityIncidents?'warning':'positive'}"><strong>Resultado:</strong> ${disqualified?'el intento fue anulado automáticamente en la quinta incidencia y la nota final quedó en 0.00.':state.securityIncidents?`se registraron ${state.securityIncidents} incidencias y un descuento total de ${state.securityPenalty.toFixed(2)} puntos; la quinta habría anulado el intento.`:'la campaña permaneció dentro del entorno protegido.'}</div></section><section class="adventure-section"><h2>Desempeño por tema</h2><table><thead><tr><th>Tema evaluado</th><th>Jugador</th><th>Auditoría</th><th>Aciertos totales</th><th>Porcentaje</th></tr></thead><tbody>${topicRows}</tbody></table><div class="topic-progress-list" aria-label="Barras de desempeño por tema">${topicBars}</div></section><section class="adventure-section"><h2>Plan de mejora</h2>${improvement}</section><section class="adventure-section"><h2>Formulario teórico en LaTeX</h2><p>Las fórmulas siguientes corresponden a los temas seleccionados para la campaña y permiten reconstruir los procedimientos de las preguntas falladas.</p><div class="formula-grid">${formulaCards}</div></section><section class="adventure-section"><h2>Indicadores de campaña</h2><div class="twocol"><div class="formula-block"><h3>Desempeño académico</h3><ul><li><strong>Precisión del estudiante:</strong> ${playerPct}%.</li><li><strong>Precisión de auditoría:</strong> ${auditPct}%.</li><li><strong>Precisión total:</strong> ${totalPct}%.</li></ul></div><div class="formula-block"><h3>Sistema de calificación</h3><div class="latex">\\[\\text{Nota final}=\\begin{cases}0, & I\\ge 5,\\\\[4pt]\\min\\bigl(5,\\max(0,0.3C-0.2E-P_s)\\bigr), & I\\lt 5.\\end{cases}\\]</div><ul><li><strong>C:</strong> conquistas logradas por el estudiante.</li><li><strong>E:</strong> errores propios y errores de auditoría.</li><li><strong>\(P_s\):</strong> descuento aplicado entre las incidencias 2 y 4.</li><li><strong>\(I\):</strong> número de incidencias de integridad; cuando \(I=5\), el intento se anula y la nota queda en 0.00.</li></ul></div></div></section><section class="adventure-section"><h2>Preguntas y retroalimentación</h2><p>Cada tarjeta conserva el enunciado, la respuesta registrada, la respuesta correcta, la pista, la retroalimentación y la gráfica TikZ asociada cuando corresponde.</p></section>${questionCards}<footer class="adventure-footer">Conquista Integral v12.5.0 · Informe generado el ${escapeHTML(date)}</footer></div></main><script>(function(){const render=()=>{if(!(window.MathJax&&MathJax.startup)){setTimeout(render,60);return;}MathJax.startup.promise.then(()=>{if(!MathJax.typesetPromise)throw new Error('El motor MathJax no terminó de iniciar.');try{MathJax.typesetClear([document.body]);}catch(e){}return MathJax.typesetPromise([document.querySelector('.adventure-report')]);}).then(()=>document.documentElement.classList.add('math-ready')).catch(e=>console.error('MathJax del informe:',e));};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',render,{once:true});else render();})();<\/script></body></html>`;
+}
+async function createReportBlob(){const assets=await collectReportAssets();return new Blob([reportHTML(assets)],{type:'text/html;charset=utf-8'});}
+async function downloadReport(automatic=false){
+  if(!state.ended||automatic&&state.reportDownloaded)return;
+  const btn=$('downloadBtn'),old=btn?btn.textContent:'';
+  if(btn){btn.disabled=true;btn.textContent='Generando HTML…';}
+  try{const blob=await createReportBlob(),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;const stamp=new Date().toISOString().replace(/[:.]/g,'-');a.download=`Informe_Conquista_Integral_${(state.student||'estudiante').replace(/[^a-z0-9]+/gi,'_')}_${stamp}.html`;document.body.appendChild(a);a.click();a.remove();state.reportDownloaded=true;setTimeout(()=>URL.revokeObjectURL(url),4000);}catch(e){console.error(e);if(!automatic)alert('No fue posible generar el informe HTML. Intenta nuevamente.');}finally{if(btn){btn.disabled=false;btn.textContent=old||'Descargar informe HTML';}}
+}
+async function printReport(){
+  if(!state.ended)return;
+  try{const blob=await createReportBlob(),url=URL.createObjectURL(blob),w=window.open(url,'_blank');if(!w){alert('El navegador bloqueó la ventana del informe. Permite ventanas emergentes e intenta nuevamente.');URL.revokeObjectURL(url);return;}setTimeout(()=>{try{w.focus();w.print();}catch(e){}},1400);setTimeout(()=>URL.revokeObjectURL(url),120000);}catch(e){console.error(e);alert('No fue posible abrir el informe para imprimir.');}
+}
+function finishGame(reason){
+  if(state.ended)return;
+  clearTimeout(state.machinePickTimer);clearTimeout(state.machineQuestionTimer);
+  state.machinePickTimer=null;state.machineQuestionTimer=null;setMachineThinking(false);
+  state.securityPaused=false;$('securityGate').classList.remove('show');state.ended=true;
+  const disqualified=state.securityDisqualified;
+  const g=disqualified?0:calculateGrade();
+  $('endTitle').textContent=disqualified?'Quiz anulado por integridad':g>=3?'Campaña aprobada':'Campaña finalizada';
+  $('endSubtitle').textContent=disqualified?`${reason} ${state.student}, Brightspace recibirá una nota de 0.00.`:`${reason} ${state.student}, terminaste con ${countOwner('player')} territorios frente a ${countOwner('machine')} de la máquina.`;
+  $('reportText').innerHTML=disqualified?`<b>Intento invalidado:</b> se alcanzaron ${state.securityIncidents} incidencias de integridad. La quinta incidencia anuló el quiz y fijó la nota definitiva en <b>0.00</b>.`:`<b>Informe completo:</b> incluye desempeño académico, preguntas, gráficas TikZ y el registro de integridad con ${state.securityIncidents} incidencia(s) y descuento de ${state.securityPenalty.toFixed(2)}.`;
+  $('endTerritories').textContent=`${countOwner('player')} - ${countOwner('machine')}`;
+  $('endConquests').textContent=state.conquests;$('endPenalties').textContent=state.penalties;
+  $('endAudit').textContent=(state.auditAnswered?Math.round(100*state.auditCorrect/state.auditAnswered):0)+'%';
+  $('endSecurity').textContent=state.securityIncidents;
+  $('endSecurityPenalty').textContent=disqualified?'ANULADO':('−'+state.securityPenalty.toFixed(2));
+  $('endGrade').textContent=g.toFixed(2);$('gradeRing').style.setProperty('--pct',`${g/5*100}%`);
+  SCORM.save(g,disqualified?'failed':g>=3?'passed':'failed',disqualified?'integrity-disqualified':'finished',{grade:Number(g.toFixed(2)),conquests:state.conquests,errors:state.penalties,player:countOwner('player'),machine:countOwner('machine'),security:compactSecuritySummary(),reason:disqualified?'Fifth integrity incident':reason});
+  showScreen('endScreen');
+  setTimeout(async()=>{await downloadReport(true);SCORM.finish();},450);
+}
+function manualFinish(){if(confirm('¿Deseas finalizar la campaña ahora?')) finishGame('La campaña fue finalizada manualmente.');}
+
+async function enterFullscreen(){state.securityIgnoreUntil=Date.now()+1600;try{if(!document.fullscreenElement){await document.documentElement.requestFullscreen();}}catch(e){} syncFullscreenGate();}
+function syncFullscreenGate(){const playing=gameIsActive(); $('fsGate').classList.toggle('show', playing && !document.fullscreenElement && !$('securityGate').classList.contains('show'));} 
+
+updateSetupSummary();
+$('chooseTopicsBtn').onclick=openTopicsModal; $('chooseMapBtn').onclick=openMapModal; $('chooseAvatarBtn').onclick=openAvatarModal; $('hudTopicsBtn').onclick=openTopicsModal; $('hudMapBtn').onclick=openMapModal; $('hudAvatarBtn').onclick=openAvatarModal;
+$('openHelpBtn').onclick=()=>$('helpOverlay').classList.add('show'); $('rulesBtn').onclick=()=>$('helpOverlay').classList.add('show'); $('closeHelpBtn').onclick=()=>$('helpOverlay').classList.remove('show'); $('helpOverlay').onclick=e=>{if(e.target===$('helpOverlay')) $('helpOverlay').classList.remove('show')};
+$('closeModalBtn').onclick=closeModal; $('modal').onclick=e=>{if(e.target===$('modal')) closeModal()};
+$('startBtn').onclick=startGame; $('passTurnBtn').onclick=passTurn; $('mobilePassBtn').onclick=passTurn; $('finishBtn').onclick=manualFinish; $('fullscreenBtn').onclick=enterFullscreen; $('fsGateBtn').onclick=enterFullscreen; $('securityGateBtn').onclick=resumeProtectedGame; $('mobileInfoBtn').onclick=()=>{if(state.selectedTerritory) $('territoryInfo').classList.toggle('show'); else showToast('Selecciona un territorio para ver su adyacencia.','ok')}; installIntegrityControls();
+$('hintBtn').onclick=()=>{state.currentHintUsed=true;$('qHint').classList.add('show'); typesetMathNodes($('qHint')); adaptQuestionWindow(); setTimeout(adaptQuestionWindow,40);}; $('qContinueBtn').onclick=continueQuestion; $('downloadBtn').onclick=()=>downloadReport(false); $('printBtn').onclick=printReport; $('restartBtn').onclick=()=>location.reload(); window.addEventListener('resize',()=>{if($('questionOverlay').classList.contains('show')) adaptQuestionWindow();});
+const connected=SCORM.init(); if(connected){const learner=SCORM.get('cmi.core.student_name'); if(learner) $('studentName').value=learner;}
+let boardResizeFrame=0; const refreshBoardOnResize=()=>{cancelAnimationFrame(boardResizeFrame);boardResizeFrame=requestAnimationFrame(()=>{if($('gameScreen').classList.contains('active'))renderBoard();});}; if('ResizeObserver' in window){const boardObserver=new ResizeObserver(refreshBoardOnResize);boardObserver.observe($('board'));}else{window.addEventListener('resize',refreshBoardOnResize);}
+window.addEventListener('beforeunload',e=>{if(gameIsActive()){recordSecurityIncident('close','Se intentó cerrar, recargar o abandonar la actividad.');saveSecurityProgress('attempt-close');e.preventDefault();e.returnValue='';}});window.addEventListener('pagehide',()=>{if(gameIsActive())saveSecurityProgress('pagehide');});
+</script>
+</body>
+</html>

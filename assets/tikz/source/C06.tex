@@ -1,0 +1,51 @@
+\documentclass[tikz,border=2pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{fillbetween}
+\usetikzlibrary{arrows.meta,patterns,calc,decorations.pathreplacing}
+\definecolor{curveA}{HTML}{1261A0}
+\definecolor{curveB}{HTML}{D1495B}
+\definecolor{areaA}{HTML}{8ECAE6}
+\definecolor{areaB}{HTML}{FFD166}
+\definecolor{accent}{HTML}{F28E2B}
+\definecolor{gridc}{HTML}{D9E2EC}
+\definecolor{textc}{HTML}{263645}
+\pgfplotsset{
+  gameaxis/.style={
+    width=12.6cm,height=7.9cm,
+    axis lines=middle,
+    axis line style={textc,-{Stealth[length=2.2mm]}},
+    tick style={textc},
+    tick label style={font=\small,color=textc},
+    label style={font=\small,color=textc},
+    title style={font=\bfseries\small,color=textc,yshift=1mm},
+    grid=both,
+    minor tick num=1,
+    major grid style={gridc,line width=.35pt},
+    minor grid style={gridc!55,line width=.2pt},
+    clip=false,
+    every axis plot/.append style={line cap=round,line join=round},
+    legend style={font=\scriptsize,draw=gridc,fill=white,at={(0.5,-0.16)},anchor=north,legend columns=-1},
+  }
+}
+\begin{document}
+\def\a{-2}
+\def\b{2}
+\def\funcion{4-x^2}
+\def\resultado{32/3}
+\begin{tikzpicture}
+\begin{axis}[gameaxis,xmin=-2.25,xmax=2.25,ymin=-.2,ymax=4.55,xtick={-2,-1,0,1,2},ytick={0,1,2,3,4},xlabel={$x$},ylabel={$y$},title={Área entre $y=4-x^2$ y el eje $x$}]
+
+\addplot[name path=p,curveA,very thick,domain=-2:2,samples=220]{4-x^2};
+\path[name path=zero] (axis cs:-2,0)--(axis cs:2,0);
+\addplot[areaA!66] fill between[of=p and zero,soft clip={domain=-2:2}];
+\addplot[curveA,very thick,domain=-2:2,samples=220]{4-x^2};
+\fill[textc] (axis cs:-2,0) circle[radius=1.4pt] (axis cs:2,0) circle[radius=1.4pt];
+\node[font=\small,fill=white,inner sep=2pt] at (axis cs:0,1.25) {región sobre el eje $x$};
+
+\end{axis}
+\end{tikzpicture}
+\end{document}

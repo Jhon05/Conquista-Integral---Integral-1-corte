@@ -1,0 +1,55 @@
+\documentclass[tikz,border=2pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{fillbetween}
+\usetikzlibrary{arrows.meta,patterns,calc,decorations.pathreplacing}
+\definecolor{curveA}{HTML}{1261A0}
+\definecolor{curveB}{HTML}{D1495B}
+\definecolor{areaA}{HTML}{8ECAE6}
+\definecolor{areaB}{HTML}{FFD166}
+\definecolor{accent}{HTML}{F28E2B}
+\definecolor{gridc}{HTML}{D9E2EC}
+\definecolor{textc}{HTML}{263645}
+\pgfplotsset{
+  gameaxis/.style={
+    width=12.6cm,height=7.9cm,
+    axis lines=middle,
+    axis line style={textc,-{Stealth[length=2.2mm]}},
+    tick style={textc},
+    tick label style={font=\small,color=textc},
+    label style={font=\small,color=textc},
+    title style={font=\bfseries\small,color=textc,yshift=1mm},
+    grid=both,
+    minor tick num=1,
+    major grid style={gridc,line width=.35pt},
+    minor grid style={gridc!55,line width=.2pt},
+    clip=false,
+    every axis plot/.append style={line cap=round,line join=round},
+    legend style={font=\scriptsize,draw=gridc,fill=white,at={(0.5,-0.16)},anchor=north,legend columns=-1},
+  }
+}
+\begin{document}
+\def\a{-1}
+\def\b{2}
+\def\superior{x+2}
+\def\inferior{x^2}
+\def\resultado{9/2}
+\begin{tikzpicture}
+\begin{axis}[gameaxis,xmin=-1.35,xmax=2.35,ymin=-.5,ymax=4.65,xtick={-1,0,1,2},ytick={0,1,2,3,4},xlabel={$x$},ylabel={$y$},title={Área encerrada por $y=x+2$ y $y=x^2$},legend entries={$y=x+2$,$y=x^2$}]
+
+\addplot[name path=line,curveB,very thick,domain=-1:2]{x+2};
+\addplot[name path=parab,curveA,very thick,domain=-1:2,samples=180]{x^2};
+\addplot[areaB!58] fill between[of=line and parab,soft clip={domain=-1:2}];
+\addplot[curveB,very thick,domain=-1.25:2.25]{x+2};
+\addplot[curveA,very thick,domain=-1.25:2.2,samples=180]{x^2};
+\fill[textc] (axis cs:-1,1) circle[radius=1.5pt] (axis cs:2,4) circle[radius=1.5pt];
+\node[anchor=south east,font=\scriptsize,fill=white,inner sep=2pt] at (axis cs:-1,1) {$(-1,1)$};
+\node[anchor=south west,font=\scriptsize,fill=white,inner sep=2pt] at (axis cs:2,4) {$(2,4)$};
+\node[font=\small,fill=white,inner sep=2pt] at (axis cs:.55,1.45) {$A$};
+
+\end{axis}
+\end{tikzpicture}
+\end{document}

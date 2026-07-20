@@ -1,0 +1,54 @@
+\documentclass[tikz,border=2pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{fillbetween}
+\usetikzlibrary{arrows.meta,patterns,calc,decorations.pathreplacing}
+\definecolor{curveA}{HTML}{1261A0}
+\definecolor{curveB}{HTML}{D1495B}
+\definecolor{areaA}{HTML}{8ECAE6}
+\definecolor{areaB}{HTML}{FFD166}
+\definecolor{accent}{HTML}{F28E2B}
+\definecolor{gridc}{HTML}{D9E2EC}
+\definecolor{textc}{HTML}{263645}
+\pgfplotsset{
+  gameaxis/.style={
+    width=12.6cm,height=7.9cm,
+    axis lines=middle,
+    axis line style={textc,-{Stealth[length=2.2mm]}},
+    tick style={textc},
+    tick label style={font=\small,color=textc},
+    label style={font=\small,color=textc},
+    title style={font=\bfseries\small,color=textc,yshift=1mm},
+    grid=both,
+    minor tick num=1,
+    major grid style={gridc,line width=.35pt},
+    minor grid style={gridc!55,line width=.2pt},
+    clip=false,
+    every axis plot/.append style={line cap=round,line join=round},
+    legend style={font=\scriptsize,draw=gridc,fill=white,at={(0.5,-0.16)},anchor=north,legend columns=-1},
+  }
+}
+\begin{document}
+\def\a{0}
+\def\b{4}
+\def\demanda{10-q}
+\def\oferta{2+q}
+\def\resultado{16}
+\begin{tikzpicture}
+\begin{axis}[gameaxis,xmin=-.25,xmax=4.45,ymin=-.4,ymax=10.7,xtick={0,1,2,3,4},ytick={0,2,4,6,8,10},xlabel={$q$},ylabel={precio},title={Área entre demanda y oferta en $0\le q\le4$},legend entries={$D(q)=10-q$,$S(q)=2+q$}]
+
+\addplot[name path=d,curveB,very thick,domain=0:4]{10-x};
+\addplot[name path=s,curveA,very thick,domain=0:4]{2+x};
+\addplot[areaB!60] fill between[of=d and s,soft clip={domain=0:4}];
+\addplot[curveB,very thick,domain=0:4.3]{10-x};
+\addplot[curveA,very thick,domain=0:4.3]{2+x};
+\fill[textc] (axis cs:4,6) circle[radius=1.6pt];
+\node[anchor=south west,font=\scriptsize,fill=white,inner sep=2pt] at (axis cs:4,6) {$(4,6)$};
+\node[font=\small,fill=white,inner sep=2pt] at (axis cs:1.7,5.8) {región entre $D(q)$ y $S(q)$};
+
+\end{axis}
+\end{tikzpicture}
+\end{document}
